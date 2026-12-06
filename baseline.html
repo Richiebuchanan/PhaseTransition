@@ -394,7 +394,18 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
 
   /* footnotes: cite(keysOrRefs) -> superscripts; renderSources() writes the numbered list */
   let REFS = {}, CITES = new Map();
-  async function loadRefs() { try { const { data } = await sb.from("phase_references").select("key, citation, url, verified"); (data || []).forEach(r => REFS[r.key] = r); } catch {} }
+  /* fetchAll: the database sends at most 1,000 rows per request, so read in pages until a short page comes back.
+     build() must return a fresh, fully ordered query each time it is called. */
+  async function fetchAll(build, pageSize = 1000) {
+    const rows = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await build().range(from, from + pageSize - 1);
+      if (error) return { data: rows.length ? rows : null, error };
+      rows.push(...(data || []));
+      if (!data || data.length < pageSize) return { data: rows, error: null };
+    }
+  }
+  async function loadRefs() { try { const { data } = await fetchAll(() => sb.from("phase_references").select("key, citation, url, verified").order("key")); (data || []).forEach(r => REFS[r.key] = r); } catch {} }
   function keysOf(x) {
     if (!x) return [];
     if (typeof x === "string") return [x];
@@ -475,7 +486,7 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
   }
 
   window.PT = { esc, fmtDate, fmtMonth, fmtDateTime, bullets, todayISO, TIER_LABEL, DIR_LABEL, dirInfo, glossify, LONGEVITY_URL,
-    boot, lastUpdate, connState, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, get sb() { return sb; } };
+    boot, lastUpdate, connState, fetchAll, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, get sb() { return sb; } };
 })();
 
 </script>

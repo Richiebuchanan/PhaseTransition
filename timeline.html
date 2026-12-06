@@ -418,7 +418,18 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
 
   /* footnotes: cite(keysOrRefs) -> superscripts; renderSources() writes the numbered list */
   let REFS = {}, CITES = new Map();
-  async function loadRefs() { try { const { data } = await sb.from("phase_references").select("key, citation, url, verified"); (data || []).forEach(r => REFS[r.key] = r); } catch {} }
+  /* fetchAll: the database sends at most 1,000 rows per request, so read in pages until a short page comes back.
+     build() must return a fresh, fully ordered query each time it is called. */
+  async function fetchAll(build, pageSize = 1000) {
+    const rows = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await build().range(from, from + pageSize - 1);
+      if (error) return { data: rows.length ? rows : null, error };
+      rows.push(...(data || []));
+      if (!data || data.length < pageSize) return { data: rows, error: null };
+    }
+  }
+  async function loadRefs() { try { const { data } = await fetchAll(() => sb.from("phase_references").select("key, citation, url, verified").order("key")); (data || []).forEach(r => REFS[r.key] = r); } catch {} }
   function keysOf(x) {
     if (!x) return [];
     if (typeof x === "string") return [x];
@@ -499,7 +510,7 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
   }
 
   window.PT = { esc, fmtDate, fmtMonth, fmtDateTime, bullets, todayISO, TIER_LABEL, DIR_LABEL, dirInfo, glossify, LONGEVITY_URL,
-    boot, lastUpdate, connState, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, get sb() { return sb; } };
+    boot, lastUpdate, connState, fetchAll, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, get sb() { return sb; } };
 })();
 
 </script>
@@ -622,7 +633,7 @@ function wire() {
 }
 PT.boot({ page: "timeline.html", title: "The Record", tagline: "Everything important that has happened in AI since January 2023, month by month: graded, sourced and explained in plain English." }, async sb => {
   wire();
-  const [t, v] = await Promise.all([sb.from("phase_timeline").select("*").order("event_date", { ascending: false }).order("id", { ascending: false }), sb.from("phase_voices").select("name")]);
+  const [t, v] = await Promise.all([PT.fetchAll(() => sb.from("phase_timeline").select("*").order("event_date", { ascending: false }).order("id", { ascending: false })), sb.from("phase_voices").select("name")]);
   if (t.error) throw t.error;
   DATA = (t.data || []).map(r => ({ ...r, reality_tier: r.reality_tier ? +r.reality_tier : null, magnitude: r.magnitude ? +r.magnitude : null }));
   VOICE_NAMES = new Set((v.data || []).map(x => x.name));
