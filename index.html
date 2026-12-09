@@ -244,6 +244,18 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
   .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
   .disclose p { font-size:13.5px; color:var(--ink-secondary); margin:0 0 10px; max-width:72ch; }
   @media (max-width:768px) { .two { grid-template-columns:1fr; } .grade { grid-template-columns:26px 1fr; row-gap:0; } .grade span:not(.n) { grid-column:2; } .grade .n { grid-row:span 2; align-self:start; } .lm { grid-template-columns:1fr; gap:2px; } .hero { padding:18px; } .hero .cta .btn { flex:1 1 100%; justify-content:center; } }
+
+  .wn-day { padding:16px 20px 8px; }
+  .wn-day > h2 { font-size:17px; margin:0; }
+  .wn-day > .sub { margin:2px 0 8px; }
+  .wn { display:grid; grid-template-columns:104px 1fr; gap:4px 14px; padding:11px 0; border-top:1px solid var(--border); }
+  .wn-k { font-size:11px; font-weight:700; padding-top:3px; color:var(--c); white-space:nowrap; }
+  .wn p { margin:0; font-size:14px; line-height:1.5; color:var(--ink); max-width:74ch; }
+  .wn a { color:var(--ink); text-decoration:none; } .wn a:hover { text-decoration:underline; }
+  .wn .meta { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:4px; font-size:11.5px; color:var(--muted); }
+  .wn .meta .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  .wn.is-corrected { background:var(--warn-wash); border:1px solid var(--warn-wash-2); border-radius:8px; padding:11px 12px; margin:6px -12px; }
+  @media (max-width:600px) { .wn { grid-template-columns:1fr; } .wn-day { padding:14px 14px 6px; } .wn.is-corrected { margin:6px 0; } }
 </style>
 </head>
 <body>
@@ -255,6 +267,13 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
     <p>Every week brings a new AI headline: a breakthrough, a warning, a record-breaking deal. It's hard to tell what's real, what's hype and what actually matters. Phase Transition collects the evidence in one place, explains it in plain English, and grades how solid each claim is.</p>
     <p>It isn't here to cheer AI on or to scare you. The good news and the bad news get equal space, and you can check every claim against its source.</p>
     <div class="cta"><a class="btn primary" href="storyline.html">See the story since 2023 →</a><a class="btn" href="baseline.html">Where things stand today</a></div>
+  </section>
+
+  <section class="card" id="latest-box" hidden>
+    <h2>Latest updates</h2>
+    <p class="sub" style="margin-bottom:8px">The biggest recent additions and changes to the site.</p>
+    <div id="latest"></div>
+    <p style="margin:10px 0 0"><a href="whatsnew.html" style="font-size:13px;font-weight:700;text-decoration:none">See everything that's new →</a></p>
   </section>
 
   <div class="stat-grid" id="counts"></div>
@@ -308,7 +327,7 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
   const LONGEVITY_URL = "https://richiebuchanan.github.io/LongevityNews/";
 
   const NAV = [
-    ["Start here", [["index.html", "Start here", "New? Begin with the two-minute tour"], ["storyline.html", "Timeline", "Every major story since Jan 2023, at a glance"], ["baseline.html", "State of the Frontier", "Where things stand today"]]],
+    ["Start here", [["index.html", "Start here", "New? Begin with the two-minute tour"], ["whatsnew.html", "What's New", "What changed on the site, day by day"], ["storyline.html", "Timeline", "Every major story since Jan 2023, at a glance"], ["baseline.html", "State of the Frontier", "Where things stand today"]]],
     ["What's happening", [["discoveries.html", "Discovery Feed", "Real things AI helped discover, graded"], ["curve.html", "The Curve", "How fast AI is getting better"], ["timeline.html", "The Record", "The full history, month by month"]]],
     ["Good & bad", [["upside.html", "What Could Go Right", "Cures, science, everyday help"], ["risk.html", "What Could Go Wrong", "Harms, misuse, loss of control"], ["bubble.html", "Bubble Watch", "Is the money getting ahead of reality?"]]],
     ["People & media", [["voices.html", "Voices & Players", "Who's who: people and companies"], ["media.html", "Podcasts & Video", "The best listening and watching"]]],
@@ -540,7 +559,25 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
 
 </script>
 <script>
+/* one line of the What's New log; shared wording for the page and the home box */
+const WN_KIND = { new: ["New", "var(--accent)"], changed: ["Updated", "var(--link)"], corrected: ["Corrected", "var(--warn)"], unknown: ["Still unknown", "var(--muted)"] };
+const wnTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }) + " CT";
+function wnRow(u, when) {
+  const [label, color] = WN_KIND[u.kind] || WN_KIND.new, t = u.reality_tier, text = PT.esc(u.text);
+  return `<div class="wn is-${PT.esc(u.kind)}" style="--c:${color}"><span class="wn-k">${label}</span><div>
+    <p>${u.page_link ? `<a href="${PT.esc(u.page_link)}">${text}</a>` : text}</p>
+    <div class="meta">${t ? `<span><span class="dot" style="background:var(--tier-${t})"></span>${PT.TIER_LABEL[t]}</span>` : ""}<span>${when}</span></div></div></div>`;
+}
 PT.boot({ page: "index.html", sources: false }, async sb => {
+  /* latest updates: the newest day plus the day before it, biggest first, five at most */
+  try {
+    const { data: top } = await sb.from("phase_updates").select("update_date").order("update_date", { ascending: false }).limit(1);
+    if (top && top.length) {
+      const d = new Date(top[0].update_date + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() - 1);
+      const { data: ups } = await sb.from("phase_updates").select("update_date,posted_at,kind,text,reality_tier,page_link").gte("update_date", d.toISOString().slice(0, 10)).order("importance", { ascending: false }).order("posted_at", { ascending: false }).order("id").limit(5);
+      if (ups && ups.length) { document.getElementById("latest").innerHTML = ups.map(u => wnRow(u, PT.fmtDate(u.update_date))).join(""); document.getElementById("latest-box").hidden = false; }
+    }
+  } catch (e) { console.error(e); }
   const count = async t => { const { count: c } = await sb.from(t).select("id", { count: "exact", head: true }); return c ?? "—"; };
   const [t, d, r, lm] = await Promise.all([count("phase_timeline"), count("phase_discoveries"), count("phase_references"),
     sb.from("phase_timeline").select("id,event_date,title,blurb,category").eq("landmark", true).order("event_date", { ascending: false }).limit(5)]);

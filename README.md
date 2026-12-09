@@ -12,6 +12,7 @@ AI-driven discovery, acceleration, risk and the AI bubble, graded on evidence. A
 | File | Page |
 |---|---|
 | `index.html` | Start here (welcome page; old `#discovery-…` links redirect to the feed) |
+| `whatsnew.html` | What's New (daily log of additions, updates and corrections, from `phase_updates`) |
 | `discoveries.html` | Discovery Feed |
 | `baseline.html` | State of the Frontier (versioned summary) |
 | `curve.html` | The Curve (forecast tracker, METR time horizons, acceleration signals) |
@@ -28,7 +29,7 @@ AI-driven discovery, acceleration, risk and the AI bubble, graded on evidence. A
 | `daily-task-prompt.md` | Prompt for the daily scheduled task |
 
 ## Backend
-- Supabase project `acxdvzcohjayvmqdaoke`, tables `phase_*`. All tables have public read access; the two queue tables have no public access.
+- Supabase project `acxdvzcohjayvmqdaoke`, tables `phase_*`. All tables have public read access; the two queue tables have no public access. In `phase_pipeline_runs` the public can read only the finish time, not the internal notes.
 - Edge function `phase-queue-submit` handles admin intake. It is password-gated and uses the service role.
 
 ## Cross-links
