@@ -227,6 +227,19 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
   .balance { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 12px; font-size:12.5px; }
   @media (max-width:768px) { .ladder { grid-template-columns:1fr 1fr; } }
 </style>
+
+<style>
+/* long-run trend charts (added Dec 11, 2026) */
+.trends { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.trends.one { grid-template-columns:minmax(0,1fr); }
+.trends.one .viz { max-width:600px; }
+.trend { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px 10px; }
+.trend h3 { margin:0 0 2px; font-size:14.5px; }
+.trend .sub { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.trend .note { margin:6px 0 0; font-size:12.5px; }
+.trend td:last-child { color:var(--muted); font-size:12px; }
+@media (max-width:768px) { .trends { grid-template-columns:1fr; } }
+</style>
 </head>
 <body>
 <div class="app">
@@ -244,6 +257,12 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
     <p class="note" style="margin-top:10px">We also track people misusing AI (like hackers) and a few companies or governments gaining too much power, because many experts think those are nearer-term dangers than a "rogue AI."</p>
   </section>
 
+
+  <section class="card">
+    <h2>Are attacks on software speeding up?</h2>
+    <p class="sub">The U.S. cyber agency (CISA) keeps an official list of software flaws that attackers are confirmed to be using, not just flaws that could be used. More additions mean more real attacks on known holes. The list does not say whether AI helped the attackers. Hover over or tap a point for details.</p>
+    <div class="trends one" id="trends-cyber"></div>
+  </section>
   <div class="filter-bar" role="search">
     <div class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="search-input" type="text" placeholder="Search the risks…" autocomplete="off" aria-label="Search"></div>
     <div class="cat-toggle" id="dir-toggle" role="group" aria-label="Direction"></div>
@@ -495,6 +514,55 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
 </script>
 <script>
 const { esc, cite } = PT;
+
+/* long-run trend charts (added Dec 11, 2026): one point per period; a hollow, unconnected last point = period not finished */
+function trendLine(rows, opts = {}) {
+  const suf = opts.suffix || "", W = 440, H = 180, padL = 38, padR = 16, top = 22, bottom = 30, n = rows.length;
+  const ref = opts.ref || null;
+  const rawMax = Math.max(...rows.map(r => r.value), ref ? ref.value : 0) * 1.12 || 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawMax))), stepRaw = rawMax / 4;
+  const step = [0.1, 0.2, 0.25, 0.5, 1, 1.5, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= stepRaw) || stepRaw, max = step * 4;
+  const x = i => n === 1 ? (padL + W - padR) / 2 : padL + i * (W - padL - padR) / (n - 1);
+  const y = v => H - bottom - (v / max) * (H - top - bottom);
+  const fmt = v => (opts.decimals != null ? (+v).toFixed(opts.decimals) : Math.abs(v) >= 1000 ? (+v).toLocaleString() : String(+v)) + suf;
+  const tick = v => (opts.decimals != null ? (+v).toFixed(step < 1 ? 1 : 0) : (+v).toLocaleString()) + suf;
+  let s = `<svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rows.map(r => `${r.label}: ${fmt(r.value)}`).join(", "))}">`;
+  for (let k = 0; k <= 4; k++) { const v = step * k; s += `<line class="${k ? "grid" : "axis"}" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`; }
+  if (ref) { const yy = y(ref.value); s += `<line x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="var(--ink-secondary)" stroke-width="1.5" stroke-dasharray="5 4"><title>${esc(ref.label)}: ${fmt(ref.value)}</title></line>`; }
+  const partial = opts.partialLast && n > 1, solid = partial ? rows.slice(0, -1) : rows;
+  s += `<polyline points="${solid.map((r, i) => `${x(i)},${y(r.value)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.25" stroke-linejoin="round"/>`;
+  const every = Math.max(1, Math.ceil(n / 6)), maxI = rows.reduce((b, r, i) => r.value > rows[b].value ? i : b, 0);
+  rows.forEach((r, i) => {
+    const last = i === n - 1, hollow = partial && last;
+    s += `<circle cx="${x(i)}" cy="${y(r.value)}" r="${n > 14 ? 3 : 4}" fill="${hollow ? "var(--surface)" : "var(--accent)"}" stroke="var(--accent)" stroke-width="${hollow ? 2 : 1.5}"/>`;
+    if (hollow) s += `<text class="val" x="${x(i)}" y="${y(r.value) + 20}" text-anchor="end">${fmt(r.value)}*</text>`;
+    else if (last || i === 0 || (i === maxI && i > 1 && (partial ? i < n - 1 : i < n - 2))) s += `<text class="val" x="${x(i)}" y="${y(r.value) - 9}" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}">${fmt(r.value)}</text>`;
+    if (i % every === (n - 1) % every || last) { const short = String(r.label || "").replace(/\s*\(.*\)$/, "").replace(/ so far$/, ""); s += `<text x="${x(i)}" y="${H - 10}" text-anchor="${last && n > 1 ? "end" : i === 0 ? "start" : "middle"}">${esc(short)}${hollow ? "*" : ""}</text>`; }
+    s += `<circle class="hit" cx="${x(i)}" cy="${y(r.value)}" r="12" tabindex="0" data-tip="${esc(`<strong>${esc(r.label)}</strong><span class="mono">${fmt(r.value)}</span>${r.note ? `<br>${esc(r.note)}` : ""}`)}"/>`;
+  });
+  return s + `</svg>`;
+}
+function renderTrends(hostId, panels) {
+  const host = document.getElementById(hostId); if (!host) return;
+  const by = k => METRICS.filter(m => m.metric_key === k).sort((a, b) => a.observed_on.localeCompare(b.observed_on));
+  host.innerHTML = panels.map(p => { const rows = by(p.key); if (!rows.length) return "";
+    const extra = (p.alsoKeys || []).flatMap(by);
+    const refs = [...new Set(rows.concat(extra).flatMap(r => (r.source_refs || []).map(x => x.key)))];
+    const ref = p.refKey ? (by(p.refKey)[0] ? { value: by(p.refKey)[0].value, label: p.refLabel || by(p.refKey)[0].label } : null) : null;
+    return `<div class="trend"><h3>${esc(p.title)}${cite(refs)}</h3><p class="sub">${esc(p.sub)}</p>${trendLine(rows, { ...p, ref })}${p.footer ? `<p class="note">${p.footer(by)}</p>` : ""}
+      <details><summary class="table-toggle">Table</summary><table class="data-table"><tbody>${rows.concat(extra).map(r => `<tr><td>${esc(r.label)}${r.metric_key !== p.key ? ` <span style="color:var(--muted)">(${esc(r.metric_label || "")})</span>` : ""}</td><td class="num">${(+r.value).toLocaleString()}${esc(p.suffix || "")}</td><td>${esc(r.note || "")}</td></tr>`).join("")}</tbody></table></details></div>`; }).join("");
+  PT.bindTips(host);
+}
+const yearTotals = (rows, suf = "", dec = null) => rows.map(r => `${esc(String(r.label))}: ${dec != null ? (+r.value).toFixed(dec) : (+r.value).toLocaleString()}${suf}`).join(" · ");
+
+let METRICS = [];
+function renderCyberTrends() {
+  renderTrends("trends-cyber", [
+    { key: "cisa_exploited_flaws_q", title: "Software flaws confirmed under attack, added to CISA's list each quarter", sub: "From CISA's official data feed. * and hollow dot = quarter not finished. Starts in 2023 because in 2021–2022 the list was being filled with years of older flaws.", partialLast: true,
+      footer: by => `Yearly totals: ${yearTotals(by("cisa_exploited_flaws"))}.` },
+  ]);
+}
+
 const TRACK = "risk";
 let DATA = []; const state = { search: "", dir: "all", cat: "all" };
 const DIRS = [["all", "All"], ["escalating", "↑ More worrying"], ["easing", "↓ Reassuring"], ["neutral", "→ Neither"]];
@@ -513,9 +581,11 @@ function apply() {
   document.getElementById("empty-state").hidden = n !== 0;
 }
 PT.boot({ page: "risk.html", title: "What Could Go Wrong", tagline: "Could powerful AI hurt people, and how close are we to the bad outcomes experts worry about? Real incidents, safety tests, expert warnings and laws, with the reassuring evidence right next to the alarming." }, async sb => {
-  const { data, error } = await sb.from("phase_signals").select("*").eq("track", TRACK).order("source_publish_date", { ascending: false });
-  if (error) throw error; DATA = data || [];
-  PT.resetCites();
+  const [{ data, error }, mt] = await Promise.all([
+    sb.from("phase_signals").select("*").eq("track", TRACK).order("source_publish_date", { ascending: false }),
+    sb.from("phase_curve_metrics").select("*").eq("track", "risk") ]);
+  if (error) throw error; DATA = data || []; METRICS = (mt.data || []).map(r => ({ ...r, value: +r.value }));
+  PT.resetCites(); renderCyberTrends();
   const hf = DATA.find(d => d.reference_key === "openai-2026-hf-incident");
   document.getElementById("rung2-cite").innerHTML = cite(["openai-2026-hf-incident", "hf-2026-incident"]);
   document.getElementById("ledger").innerHTML = DATA.map(PT.signalEntry).join("");

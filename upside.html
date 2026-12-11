@@ -233,6 +233,19 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
   @media (max-width:860px) { .area-grid { grid-template-columns:1fr 1fr; } .needs { grid-template-columns:1fr; } }
   @media (max-width:520px) { .area-grid { grid-template-columns:1fr; } }
 </style>
+
+<style>
+/* long-run trend charts (added Dec 11, 2026) */
+.trends { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:12px; }
+.trends.one { grid-template-columns:minmax(0,1fr); }
+.trends.one .viz { max-width:600px; }
+.trend { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px 10px; }
+.trend h3 { margin:0 0 2px; font-size:14.5px; }
+.trend .sub { margin:0 0 8px; font-size:12.5px; color:var(--muted); }
+.trend .note { margin:6px 0 0; font-size:12.5px; }
+.trend td:last-child { color:var(--muted); font-size:12px; }
+@media (max-width:768px) { .trends { grid-template-columns:1fr; } }
+</style>
 </head>
 <body>
 <div class="app">
@@ -249,6 +262,12 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
 
   <div class="stat-grid" id="stats" style="margin-bottom:18px"></div>
 
+
+  <section class="card">
+    <h2>Is it showing up in medicine?</h2>
+    <p class="sub">Two long-run counts from the FDA. The first shows AI tools reaching doctors. The second is the real test for AI-designed medicine: if AI is speeding up drug discovery, the number of brand-new medicines approved each year should eventually climb. Counted by quarter, approvals swing a lot (from 7 to 22 since 2023) and show no steady climb yet. 2026 is one of the stronger years, but no approved medicine is known to have been mainly designed by AI. Hover over or tap a point for details.</p>
+    <div class="trends" id="trends-medicine"></div>
+  </section>
   <section class="card">
     <h2>What would have to go right</h2>
     <p class="sub">Good outcomes aren't automatic. Each depends on things that could still go wrong, which is why this page and <a href="risk.html">What Could Go Wrong</a> are two halves of the same story.</p>
@@ -506,6 +525,55 @@ abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; 
 </script>
 <script>
 const { esc, cite } = PT;
+
+/* long-run trend charts (added Dec 11, 2026): one point per period; a hollow, unconnected last point = period not finished */
+function trendLine(rows, opts = {}) {
+  const suf = opts.suffix || "", W = 440, H = 180, padL = 38, padR = 16, top = 22, bottom = 30, n = rows.length;
+  const ref = opts.ref || null;
+  const rawMax = Math.max(...rows.map(r => r.value), ref ? ref.value : 0) * 1.12 || 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(rawMax))), stepRaw = rawMax / 4;
+  const step = [0.1, 0.2, 0.25, 0.5, 1, 1.5, 2, 2.5, 5, 10].map(m => m * mag).find(v => v >= stepRaw) || stepRaw, max = step * 4;
+  const x = i => n === 1 ? (padL + W - padR) / 2 : padL + i * (W - padL - padR) / (n - 1);
+  const y = v => H - bottom - (v / max) * (H - top - bottom);
+  const fmt = v => (opts.decimals != null ? (+v).toFixed(opts.decimals) : Math.abs(v) >= 1000 ? (+v).toLocaleString() : String(+v)) + suf;
+  const tick = v => (opts.decimals != null ? (+v).toFixed(step < 1 ? 1 : 0) : (+v).toLocaleString()) + suf;
+  let s = `<svg class="viz" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(rows.map(r => `${r.label}: ${fmt(r.value)}`).join(", "))}">`;
+  for (let k = 0; k <= 4; k++) { const v = step * k; s += `<line class="${k ? "grid" : "axis"}" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/><text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${tick(v)}</text>`; }
+  if (ref) { const yy = y(ref.value); s += `<line x1="${padL}" x2="${W - padR}" y1="${yy}" y2="${yy}" stroke="var(--ink-secondary)" stroke-width="1.5" stroke-dasharray="5 4"><title>${esc(ref.label)}: ${fmt(ref.value)}</title></line>`; }
+  const partial = opts.partialLast && n > 1, solid = partial ? rows.slice(0, -1) : rows;
+  s += `<polyline points="${solid.map((r, i) => `${x(i)},${y(r.value)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2.25" stroke-linejoin="round"/>`;
+  const every = Math.max(1, Math.ceil(n / 6)), maxI = rows.reduce((b, r, i) => r.value > rows[b].value ? i : b, 0);
+  rows.forEach((r, i) => {
+    const last = i === n - 1, hollow = partial && last;
+    s += `<circle cx="${x(i)}" cy="${y(r.value)}" r="${n > 14 ? 3 : 4}" fill="${hollow ? "var(--surface)" : "var(--accent)"}" stroke="var(--accent)" stroke-width="${hollow ? 2 : 1.5}"/>`;
+    if (hollow) s += `<text class="val" x="${x(i)}" y="${y(r.value) + 20}" text-anchor="end">${fmt(r.value)}*</text>`;
+    else if (last || i === 0 || (i === maxI && i > 1 && (partial ? i < n - 1 : i < n - 2))) s += `<text class="val" x="${x(i)}" y="${y(r.value) - 9}" text-anchor="${i === 0 ? "start" : last ? "end" : "middle"}">${fmt(r.value)}</text>`;
+    if (i % every === (n - 1) % every || last) { const short = String(r.label || "").replace(/\s*\(.*\)$/, "").replace(/ so far$/, ""); s += `<text x="${x(i)}" y="${H - 10}" text-anchor="${last && n > 1 ? "end" : i === 0 ? "start" : "middle"}">${esc(short)}${hollow ? "*" : ""}</text>`; }
+    s += `<circle class="hit" cx="${x(i)}" cy="${y(r.value)}" r="12" tabindex="0" data-tip="${esc(`<strong>${esc(r.label)}</strong><span class="mono">${fmt(r.value)}</span>${r.note ? `<br>${esc(r.note)}` : ""}`)}"/>`;
+  });
+  return s + `</svg>`;
+}
+function renderTrends(hostId, panels) {
+  const host = document.getElementById(hostId); if (!host) return;
+  const by = k => METRICS.filter(m => m.metric_key === k).sort((a, b) => a.observed_on.localeCompare(b.observed_on));
+  host.innerHTML = panels.map(p => { const rows = by(p.key); if (!rows.length) return "";
+    const extra = (p.alsoKeys || []).flatMap(by);
+    const refs = [...new Set(rows.concat(extra).flatMap(r => (r.source_refs || []).map(x => x.key)))];
+    const ref = p.refKey ? (by(p.refKey)[0] ? { value: by(p.refKey)[0].value, label: p.refLabel || by(p.refKey)[0].label } : null) : null;
+    return `<div class="trend"><h3>${esc(p.title)}${cite(refs)}</h3><p class="sub">${esc(p.sub)}</p>${trendLine(rows, { ...p, ref })}${p.footer ? `<p class="note">${p.footer(by)}</p>` : ""}
+      <details><summary class="table-toggle">Table</summary><table class="data-table"><tbody>${rows.concat(extra).map(r => `<tr><td>${esc(r.label)}${r.metric_key !== p.key ? ` <span style="color:var(--muted)">(${esc(r.metric_label || "")})</span>` : ""}</td><td class="num">${(+r.value).toLocaleString()}${esc(p.suffix || "")}</td><td>${esc(r.note || "")}</td></tr>`).join("")}</tbody></table></details></div>`; }).join("");
+  PT.bindTips(host);
+}
+const yearTotals = (rows, suf = "", dec = null) => rows.map(r => `${esc(String(r.label))}: ${dec != null ? (+r.value).toFixed(dec) : (+r.value).toLocaleString()}${suf}`).join(" · ");
+
+function renderMedicineTrends() {
+  renderTrends("trends-medicine", [
+    { key: "fda_ai_devices", title: "AI medical tools cleared by the FDA each year", sub: "Mostly tools that help read scans. Counted by FDA decision date. Yearly, because the FDA list cannot be counted reliably by quarter yet. * and hollow dot = January to June only, so not comparable to full years.", partialLast: true },
+    { key: "fda_novel_drugs_q", title: "Brand-new medicines approved by the FDA each quarter", sub: "Drugs never sold in the U.S. before (FDA's drug center), counted from FDA's approval dates. * and hollow dot = quarter not finished.", partialLast: true,
+      footer: by => `Yearly totals: ${yearTotals(by("fda_novel_drugs").slice(-4))}. The record is 59, in 2018.` },
+  ]);
+}
+
 let DATA = [], METRICS = []; const state = { search: "", dir: "all", cat: "all" };
 const AREAS = [
   ["Health & medicine", "Finding diseases earlier and discovering new medicines."],
@@ -570,7 +638,7 @@ PT.boot({ page: "upside.html", title: "What Could Go Right", tagline: "The good 
     sb.from("phase_signals").select("*").eq("track", "upside").order("source_publish_date", { ascending: false }),
     sb.from("phase_curve_metrics").select("*").eq("track", "upside") ]);
   if (s.error) throw s.error; DATA = s.data || []; METRICS = (m.data || []).map(r => ({ ...r, value: +r.value }));
-  PT.resetCites(); renderAreas(); renderStats(); renderNeeds();
+  PT.resetCites(); renderAreas(); renderStats(); renderMedicineTrends(); renderNeeds();
   document.getElementById("ledger").innerHTML = DATA.map(PT.signalEntry).join("");
   PT.wireEntries(); renderControls(); apply(); PT.renderSources(); PT.jumpToHash("signal-");
   document.getElementById("search-input").addEventListener("input", e => { state.search = e.target.value.trim().toLowerCase(); apply(); });
