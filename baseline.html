@@ -519,14 +519,28 @@ function render(v) {
   PT.renderSources();
 }
 PT.boot({ page: "baseline.html", title: "State of the Frontier", tagline: "The big picture in five questions: our current answer to each, the evidence behind it, and what would change our mind." }, async sb => {
-  const { data, error } = await sb.from("phase_state_of_frontier").select("*").order("version", { ascending: false });
+  // Load only the small version list; fetch a version's full document when it is shown.
+  // (Loading every version's document at once grew past the database's time limit.)
+  const { data, error } = await sb.from("phase_state_of_frontier").select("id,version,published_at").order("version", { ascending: false });
   if (error) throw error;
   VERSIONS = data || [];
+  const FULL = {};
+  async function show(i) {
+    const meta = VERSIONS[i];
+    if (!meta) return;
+    if (!FULL[meta.id]) {
+      const { data: rows, error: e } = await sb.from("phase_state_of_frontier").select("*").eq("id", meta.id).limit(1);
+      if (e) throw e;
+      if (!rows || !rows[0]) return;
+      FULL[meta.id] = rows[0];
+    }
+    render(FULL[meta.id]);
+  }
   const sel = document.getElementById("version-select");
   sel.innerHTML = VERSIONS.map((v, i) => `<option value="${i}">v${v.version}${i === 0 ? " (current)" : ""}</option>`).join("");
-  sel.addEventListener("change", () => render(VERSIONS[+sel.value]));
-  if (VERSIONS[0]) render(VERSIONS[0]);
-  await PT.lastUpdate(VERSIONS.map(v => v.published_at));
+  sel.addEventListener("change", () => show(+sel.value).catch(err => console.error(err)));
+  await show(0);
+  await PT.lastUpdate(VERSIONS.length ? [VERSIONS[0].published_at] : []);
 });
 </script>
 </body>
