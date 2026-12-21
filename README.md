@@ -11,10 +11,11 @@ AI-driven discovery, acceleration, risk and the AI bubble, graded on evidence. A
 ## Files
 | File | Page |
 |---|---|
-| `index.html` | Start here (welcome page; old `#discovery-…` links redirect to the feed) |
+| `index.html` | Today (home page: the Daily Five, "since your last visit," and where the big questions stand; old `#discovery-…` links redirect to the feed) |
+| `start.html` | New here? (welcome tour and how the five-step evidence badge works) |
 | `whatsnew.html` | What's New (daily log of additions, updates and corrections, from `phase_updates`) |
 | `discoveries.html` | Discovery Feed |
-| `baseline.html` | State of the Frontier (versioned summary) |
+| `baseline.html` | Where things stand (the big questions; formerly State of the Frontier; versioned summary) |
 | `curve.html` | The Curve (forecast tracker, METR time horizons, acceleration signals) |
 | `upside.html` | What Could Go Right |
 | `risk.html` | What Could Go Wrong |
@@ -40,3 +41,11 @@ AI-driven discovery, acceleration, risk and the AI bubble, graded on evidence. A
 ## Social sharing
 
 `build.py` adds Open Graph and Twitter card tags to every public page. Upload `og-image.png` (1200×630) to the repo root next to the HTML files so link previews on LinkedIn, Facebook and X show the card.
+
+## December 2026 redesign (phase 1)
+
+- **Today is the front door.** `index.html` picks the day's five biggest entries from `phase_updates` (highest `importance` first, at most two per big question) and pulls the headline and "why it matters" from the linked row. Nothing new is written to the database.
+- **One evidence badge everywhere.** `reality_tier` is unchanged in the database. Readers see five steps: 5 = Claim, 4 = Company says, 3 = Early, 2 = Solid, 1 = Confirmed.
+- **One color per big question:** blue = speed, green = upside, teal = discovery, red-orange = risk, gold = money, purple = retro.
+- **Menu in five places:** Today, Big questions, Explore, The Record, New here?
+- "Since your last visit" uses the reader's own browser storage. Nothing is sent anywhere.

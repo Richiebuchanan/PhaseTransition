@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>New here? — Phase Transition</title>
+<meta name="description" content="A plain-English tracker of what AI is really discovering, how fast it&#x27;s improving, what could go right, what could go wrong, and whether it&#x27;s a bubble. Every claim sourced and graded.">
+<link rel="canonical" href="https://richiebuchanan.github.io/PhaseTransition/start.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Phase Transition">
+<meta property="og:title" content="Phase Transition: AI news without the hype or the panic">
+<meta property="og:description" content="A plain-English tracker of what AI is really discovering, how fast it&#x27;s improving, what could go right, what could go wrong, and whether it&#x27;s a bubble. Every claim sourced and graded.">
+<meta property="og:url" content="https://richiebuchanan.github.io/PhaseTransition/start.html">
+<meta property="og:image" content="https://richiebuchanan.github.io/PhaseTransition/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Phase Transition: AI news without the hype or the panic. Discoveries, speed, upside, risks and the money, every claim sourced and graded.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Phase Transition: AI news without the hype or the panic">
+<meta name="twitter:description" content="A plain-English tracker of what AI is really discovering, how fast it&#x27;s improving, what could go right, what could go wrong, and whether it&#x27;s a bubble. Every claim sourced and graded.">
+<meta name="twitter:image" content="https://richiebuchanan.github.io/PhaseTransition/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 27 C 14 26, 21 22, 24 4' fill='none' stroke='%231c1a17' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='4' r='2.6' fill='%231c1a17'/%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Phase Transition — shared styles. Calm, warm, phone first. One color per big question, used the same way everywhere. */
+:root {
+  color-scheme: light;
+  --ground:#f7f3ea; --plane:#efe9dc; --surface:#fffdf8; --surface-2:#f3eee3;
+  --ink:#1c1a17; --ink-secondary:#474239; --muted:#6c6559;
+  --border:rgba(28,26,23,0.13); --border-strong:rgba(28,26,23,0.28);
+  --accent:#1c1a17; --accent-ink:#fffdf8; --accent-wash:rgba(28,26,23,0.05); --accent-wash-2:rgba(28,26,23,0.16); --link:#1c1a17;
+  --q-upside:#2c7a4b; --q-risk:#c9461f; --q-speed:#2b6cb0; --q-money:#a06f00; --q-retro:#6a4bc4; --q-discovery:#12807c;
+  --tier-1:#1c1a17; --tier-2:#474239; --tier-3:#7a7366; --tier-4:#a39b8c; --tier-5:#c4bcad;
+  --v-confirmed:#1c1a17; --v-solid:#474239; --v-bigif:#8a5f00; --v-early:#6c6559;
+  --risk:var(--q-risk); --bubble:var(--q-money); --accel:var(--q-speed);
+  --up:#c9461f; --down:#2c7a4b; --flat:#6c6559;
+  --warn:#96600a; --warn-wash:rgba(150,96,10,0.08); --warn-wash-2:rgba(150,96,10,0.24);
+  --ok:#2c7a4b; --ok-wash:rgba(44,122,75,0.09); --ok-wash-2:rgba(44,122,75,0.28);
+  --grid:rgba(28,26,23,0.08);
+  --shadow-1:0 1px 2px rgba(28,26,23,0.05); --shadow-2:0 10px 28px rgba(28,26,23,0.10);
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  color-scheme:dark; --ground:#15130f; --plane:#1b1915; --surface:#211f1a; --surface-2:#2b2822;
+  --ink:#f4efe4; --ink-secondary:#d0c9ba; --muted:#a39b8b; --border:rgba(244,239,228,0.13); --border-strong:rgba(244,239,228,0.28);
+  --accent:#f4efe4; --accent-ink:#1c1a17; --accent-wash:rgba(244,239,228,0.07); --accent-wash-2:rgba(244,239,228,0.20); --link:#f4efe4;
+  --q-upside:#5cbd82; --q-risk:#f0744d; --q-speed:#6aa9ea; --q-money:#e0ad3a; --q-retro:#a892ff; --q-discovery:#45c0b9;
+  --tier-1:#f4efe4; --tier-2:#d0c9ba; --tier-3:#a39b8b; --tier-4:#756e61; --tier-5:#575146;
+  --v-confirmed:#f4efe4; --v-solid:#d0c9ba; --v-bigif:#e0ad3a; --v-early:#a39b8b;
+  --up:#f0744d; --down:#5cbd82; --flat:#a39b8b;
+  --warn:#e0a03a; --warn-wash:rgba(224,160,58,0.10); --warn-wash-2:rgba(224,160,58,0.26);
+  --ok:#5cbd82; --ok-wash:rgba(92,189,130,0.12); --ok-wash-2:rgba(92,189,130,0.3);
+  --grid:rgba(244,239,228,0.08);
+  --shadow-1:0 1px 2px rgba(0,0,0,0.30); --shadow-2:0 12px 32px rgba(0,0,0,0.45);
+} }
+* { box-sizing:border-box; } html { -webkit-text-size-adjust:100%; } html,body { overflow-x:hidden; width:100%; max-width:100vw; }
+body { margin:0; background:var(--ground); color:var(--ink); font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; -webkit-font-smoothing:antialiased; line-height:1.5; }
+@media (prefers-reduced-motion:no-preference) { .entry-body { transition:grid-template-rows 180ms ease; } .chevron { transition:transform 150ms ease; } }
+h1,h2,h3 { font-weight:700; text-wrap:balance; margin:0; } a { color:var(--link); }
+.mono { font-family:"IBM Plex Mono",ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+.app { max-width:1040px; margin:0 auto; padding:28px 20px 80px; width:100%; }
+
+/* masthead */
+.masthead { padding:8px 4px 0; margin-bottom:18px; }
+.masthead h1 { font-size:clamp(28px,4vw,38px); letter-spacing:-0.01em; display:flex; align-items:center; gap:10px; }
+.masthead h1 a { color:inherit; text-decoration:none; display:inline-flex; align-items:center; gap:10px; }
+.logo-mark { width:30px; height:30px; flex:none; }
+.mast-sub { margin:10px 0 0; max-width:66ch; color:var(--ink-secondary); font-size:17px; }
+.mast-meta { margin-top:14px; font-family:"IBM Plex Mono",ui-monospace,monospace; font-size:13.5px; color:var(--muted); }
+.masthead-divider { border-top:1px solid var(--border); margin:16px 0; }
+.site-nav { display:flex; align-items:center; gap:6px 6px; margin-top:12px; font-size:14.5px; font-weight:600; flex-wrap:wrap; position:relative; z-index:20; }
+.nav-toggle { display:none; }
+.nav-groups { display:flex; gap:4px; flex-wrap:wrap; }
+.nav-group { position:relative; }
+.nav-group-btn { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:6px 10px; border-radius:7px; color:var(--ink-secondary); border:1px solid transparent; }
+.nav-group-btn:hover, .nav-group.open .nav-group-btn { color:var(--ink); background:var(--surface); border-color:var(--border); }
+.nav-group-btn:focus-visible, .nav-toggle:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.nav-group.has-current .nav-group-btn { color:var(--accent); box-shadow:inset 0 -2px 0 var(--accent); border-radius:7px 7px 0 0; }
+.caret { font-size:11.5px; opacity:.7; }
+@media (prefers-reduced-motion:no-preference) { .caret { transition:transform 150ms ease; } }
+.nav-group.open .caret { transform:rotate(180deg); }
+.nav-menu { display:none; position:absolute; top:calc(100% + 6px); left:0; min-width:260px; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; box-shadow:var(--shadow-2); padding:6px; }
+.nav-group.open .nav-menu { display:block; }
+.nav-menu a { display:block; text-decoration:none; padding:8px 10px; border-radius:7px; color:var(--ink); }
+.nav-menu a:hover, .nav-menu a:focus-visible { background:var(--accent-wash); outline:none; }
+.nav-menu a.is-current { background:var(--accent-wash); }
+.nav-menu a.is-current .nl { color:var(--accent); }
+.nav-menu .nl { display:block; font-weight:600; font-size:15.5px; }
+.nav-menu .nh { display:block; font-weight:400; font-size:13.5px; color:var(--muted); margin-top:1px; }
+.site-nav a.sister { color:var(--muted); font-weight:500; margin-left:auto; text-decoration:none; padding:6px 0; }
+.page-title { font-size:20px; margin:4px 0 0; }
+.page-tagline { margin:6px 0 0; font-size:14.5px; color:var(--muted); max-width:72ch; }
+.masthead-title-row { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.overview-link { color:var(--link); font-weight:700; font-size:14.5px; text-decoration:none; white-space:nowrap; }
+.disclaimer-banner { display:flex; gap:10px; align-items:flex-start; background:var(--accent-wash); border:1px solid var(--accent-wash-2); border-radius:8px; padding:12px 14px; font-size:14.5px; line-height:1.5; }
+.disclaimer-banner strong { color:var(--accent); }
+.conn-banner { margin:8px 0 0; padding:10px 14px; border-radius:8px; background:var(--accent-wash); border:1px solid var(--accent-wash-2); font-size:15.5px; }
+
+/* cards & sections */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow-1); padding:18px 20px; margin:0 0 18px; }
+.card h2 { font-size:16px; } .card .sub { font-size:14px; color:var(--muted); margin:4px 0 12px; max-width:76ch; }
+.section-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 10px; margin:26px 2px 10px; }
+.section-head h2 { font-size:16px; } .section-head p { font-size:14px; color:var(--muted); margin:0; max-width:76ch; }
+.note { font-size:13.5px; color:var(--muted); max-width:78ch; }
+
+/* filter bar */
+.filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:16px; box-shadow:var(--shadow-1); position:sticky; top:12px; z-index:5; }
+.search-wrap { position:relative; flex:1 1 200px; min-width:160px; }
+.search-wrap svg { position:absolute; left:9px; top:50%; transform:translateY(-50%); width:14px; height:14px; color:var(--muted); pointer-events:none; }
+.search-wrap input { width:100%; font:inherit; font-size:15.5px; padding:7px 10px 7px 28px; border-radius:6px; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--ink); }
+.search-wrap input:focus-visible, select:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+.cat-toggle { display:inline-flex; gap:4px; padding:3px; background:var(--surface-2); border:1px solid var(--border); border-radius:7px; flex-wrap:wrap; }
+.cat-btn { all:unset; cursor:pointer; font-size:13.5px; font-weight:500; padding:5px 9px; border-radius:5px; color:var(--ink-secondary); display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.cat-btn .dot { width:7px; height:7px; border-radius:50%; flex:none; } .cat-btn:hover { background:var(--surface); }
+.cat-btn.is-active { background:var(--surface); color:var(--ink); box-shadow:0 0 0 1px var(--border-strong); }
+select { font:inherit; font-size:14px; color:var(--ink); background:var(--surface-2); border:1px solid var(--border-strong); border-radius:6px; padding:6px 9px; cursor:pointer; }
+.reset-btn { all:unset; cursor:pointer; font-size:13.5px; color:var(--muted); padding:6px 8px; border-radius:6px; } .reset-btn:hover { color:var(--ink); background:var(--surface-2); }
+.result-line { font-size:14px; color:var(--muted); margin:0 2px 10px; } .result-line strong { color:var(--ink); }
+
+/* ledger entries (expandable) */
+.ledger { display:flex; flex-direction:column; gap:8px; }
+.entry { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--border-strong); border-radius:8px; box-shadow:var(--shadow-1); overflow:hidden; scroll-margin-top:96px; }
+@keyframes cite-flash { 0% { background:var(--accent-wash-2); } 100% { background:var(--surface); } } .entry.is-highlighted { animation:cite-flash 1.8s ease-out; }
+.entry-head { all:unset; box-sizing:border-box; display:grid; grid-template-columns:40px 1fr 20px; align-items:center; gap:14px; width:100%; padding:13px 14px; cursor:pointer; }
+.entry-head:hover { background:var(--surface-2); } .entry-head:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.score-badge { font-family:"IBM Plex Mono",monospace; font-weight:600; font-size:16px; width:40px; height:40px; border-radius:7px; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1; background:var(--surface-2); border:1px solid var(--border); }
+.score-badge span { font-size:9px; font-weight:500; color:var(--muted); margin-top:2px; }
+.entry-main { min-width:0; text-align:left; }
+.entry-title { font-weight:600; font-size:16.5px; margin:0 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.badges { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.badge { display:inline-flex; align-items:center; gap:5px; font-size:12.5px; padding:2px 7px; border-radius:20px; color:var(--ink-secondary); background:var(--surface-2); border:1px solid var(--border); white-space:nowrap; }
+.badge .dot { width:6px; height:6px; border-radius:50%; flex:none; } .badge.mono { font-family:"IBM Plex Mono",monospace; }
+.badge.verdict { font-weight:700; color:#fff; border:none; }
+.badge.field { background:var(--accent-wash); border-color:var(--accent-wash-2); color:var(--accent); font-weight:600; }
+.badge.new-badge { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+.badge.landmark { background:var(--ok-wash); border-color:var(--ok-wash-2); color:var(--ok); font-weight:600; }
+.badge.dir-escalating { color:var(--up); border-color:currentColor; font-weight:600; } .badge.dir-easing { color:var(--down); border-color:currentColor; font-weight:600; } .badge.dir-neutral { font-weight:600; }
+.chevron { justify-self:end; width:18px; height:18px; color:var(--muted); } .entry.is-open .chevron { transform:rotate(180deg); }
+.entry-body { display:grid; grid-template-rows:0fr; } .entry.is-open .entry-body { grid-template-rows:1fr; } .entry-body-inner { overflow:hidden; min-height:0; }
+.entry-body-content { padding:14px 18px 20px 68px; border-top:1px solid var(--border); }
+.entry-summary { font-size:15.5px; color:var(--ink-secondary); margin:0 0 12px; max-width:70ch; }
+.entry-bullets { margin:0 0 12px; padding-left:18px; font-size:14.5px; color:var(--ink-secondary); } .entry-bullets li { margin-bottom:4px; }
+.callout { font-size:14.5px; background:var(--surface-2); border-left:2px solid var(--accent); padding:9px 12px; border-radius:0 6px 6px 0; margin:0 0 10px; max-width:70ch; }
+.callout strong { color:var(--accent); }
+.callout.hype { background:var(--warn-wash); border-left-color:var(--warn); } .callout.hype strong { color:var(--warn); }
+.callout.analogy { background:var(--accent-wash); border-left-color:var(--accent); } .callout.analogy strong { color:var(--accent); }
+.callout.counter { background:var(--ok-wash); border-left-color:var(--ok); } .callout.counter strong { color:var(--ok); }
+.entry-meta { font-size:13.5px; color:var(--muted); margin:0 0 12px; } .entry-meta strong { color:var(--ink-secondary); font-weight:600; }
+.entry-link { display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:600; text-decoration:none; color:var(--link); margin-right:14px; } .entry-link:hover { text-decoration:underline; }
+.rationale { font-size:13px; color:var(--muted); margin:-4px 0 12px; font-style:italic; max-width:76ch; }
+.empty-state { text-align:center; padding:40px 20px; color:var(--muted); font-size:15.5px; background:var(--surface); border:1px dashed var(--border-strong); border-radius:8px; }
+footer.note { margin-top:26px; font-size:13px; color:var(--muted); text-align:center; max-width:none; }
+
+/* pills */
+.track-pill { display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:3px 8px; border-radius:20px; text-align:center; border:1px solid currentColor; white-space:nowrap; }
+.track-acceleration { color:var(--accel); } .track-risk { color:var(--risk); } .track-bubble { color:var(--bubble); }
+.sev { letter-spacing:1px; font-family:"IBM Plex Mono",monospace; }
+
+/* analysis lists */
+.analysis-section { margin:0 0 16px; } .analysis-section h3 { font-size:14px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin:0 0 8px; }
+.analysis-section p { font-size:15.5px; margin:0; max-width:74ch; line-height:1.65; }
+.arrow-list { list-style:none; margin:0; padding:0; font-size:15.5px; } .arrow-list li { position:relative; padding-left:24px; margin-bottom:9px; max-width:70ch; }
+.arrow-list li::before { content:"\2192"; position:absolute; left:4px; color:var(--accent); font-weight:700; }
+.arrow-list.hype li::before { content:"\26A0"; color:var(--warn); }
+.arrow-list.contested li::before { content:"?"; color:var(--warn); font-weight:800; left:7px; }
+.arrow-list.change li::before { content:"\21C4"; color:var(--muted); }
+.item-label { font-weight:700; margin-right:4px; }
+
+/* footnotes & sources */
+sup.fn { font-size:11.5px; line-height:0; margin-left:2px; white-space:nowrap; } sup.fn a { color:var(--link); text-decoration:none; font-weight:700; font-family:"IBM Plex Mono",monospace; padding:0 1px; } sup.fn a:hover { text-decoration:underline; }
+.sources { margin-top:34px; } .sources h2 { font-size:17px; margin:0 0 6px; } .sources p { font-size:13.5px; color:var(--muted); margin:0 0 10px; max-width:72ch; }
+.sources ol { padding-left:26px; margin:0; font-size:14px; color:var(--ink-secondary); } .sources li { margin-bottom:6px; overflow-wrap:anywhere; scroll-margin-top:20px; } .sources li:target { background:var(--accent-wash); border-radius:4px; }
+.sources .unverified { color:var(--warn); font-style:italic; }
+
+/* charts */
+.viz { width:100%; display:block; overflow:visible; }
+.viz text { font-family:"Inter",system-ui,sans-serif; fill:var(--muted); font-size:11px; }
+.viz .lbl { fill:var(--ink-secondary); font-size:11.5px; }
+.viz .val { fill:var(--ink); font-size:11.5px; font-weight:600; font-family:"IBM Plex Mono",monospace; }
+.viz .grid { stroke:var(--grid); stroke-width:1; } .viz .axis { stroke:var(--border-strong); stroke-width:1; }
+.viz .hit { fill:transparent; cursor:default; }
+.tooltip { position:fixed; z-index:50; pointer-events:none; background:var(--surface); color:var(--ink); border:1px solid var(--border-strong); box-shadow:var(--shadow-2); border-radius:8px; padding:8px 10px; font-size:13.5px; max-width:280px; line-height:1.4; display:none; }
+.tooltip strong { display:block; margin-bottom:2px; } .tooltip .mono { color:var(--ink-secondary); }
+.table-toggle { all:unset; cursor:pointer; font-size:13.5px; font-weight:600; color:var(--link); margin-top:8px; display:inline-block; }
+.data-table { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
+.data-table th, .data-table td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+.data-table th { font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+.data-table td.num { font-family:"IBM Plex Mono",monospace; text-align:right; white-space:nowrap; }
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+.stat { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; box-shadow:var(--shadow-1); }
+.stat .k { font-size:13.5px; color:var(--muted); margin:0 0 4px; } .stat .v { font-family:"IBM Plex Mono",monospace; font-size:24px; font-weight:600; margin:0; }
+.stat .d { font-size:13.5px; color:var(--ink-secondary); margin:4px 0 0; }
+
+@media (max-width:768px) {
+  .app { padding:16px 12px 50px; } * { min-width:0; } .masthead h1 { font-size:26px; } .mast-sub { font-size:14.5px; }
+  .nav-toggle { all:unset; cursor:pointer; display:inline-flex; align-items:center; gap:8px; padding:9px 14px; border:1px solid var(--border-strong); border-radius:8px; background:var(--surface); color:var(--ink); font-weight:700; min-height:24px; }
+  .nav-here { font-weight:500; color:var(--accent); }
+  .site-nav { flex-direction:column; align-items:stretch; }
+  .nav-groups { display:none; flex-direction:column; gap:4px; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px; box-shadow:var(--shadow-1); }
+  .nav-groups.open { display:flex; }
+  .nav-group-btn { cursor:default; pointer-events:none; padding:8px 8px 2px; font-size:12.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); background:none !important; border-color:transparent !important; box-shadow:none !important; }
+  .nav-group.has-current .nav-group-btn { color:var(--muted); }
+  .caret { display:none; }
+  .nav-menu { display:block; position:static; box-shadow:none; border:none; padding:0; min-width:0; background:none; }
+  .nav-menu a { padding:9px 10px; }
+  .site-nav a.sister { margin-left:0; padding:4px 2px; }
+  .filter-bar { position:static; flex-direction:column; align-items:stretch; padding:10px; gap:10px; } .filter-bar > * { width:100%; flex:1 1 100%; }
+  .cat-btn { flex:1 1 auto; justify-content:center; padding:8px 9px; } select { width:100%; padding:9px; font-size:14.5px; }
+  .entry-head { grid-template-columns:28px 1fr 18px; gap:10px; padding:11px 12px; } .score-badge { width:28px; height:28px; font-size:12.5px; } .score-badge span { font-size:7.5px; }
+  .entry-title { white-space:normal; overflow:visible; font-size:15.5px; } .badge { font-size:11.5px; }
+  .entry-body-content { padding:12px 12px 16px; } .card { padding:14px; }
+}
+
+abbr.gloss { text-decoration:none; border-bottom:1.5px dotted var(--muted); cursor:help; }
+abbr.gloss:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:2px; }
+.plain { font-size:16px; color:var(--ink); background:var(--accent-wash); border:1px solid var(--accent-wash-2); border-radius:8px; padding:10px 14px; margin:0 0 14px; max-width:78ch; }
+.plain strong { color:var(--accent); }
+.track-upside { color:var(--down); }
+
+/* ---------- redesign layer (Dec 2026): type, masthead, evidence badge, question colors ---------- */
+body { font-size:17px; line-height:1.55; }
+h1,h2,h3 { font-family:var(--serif); font-weight:600; letter-spacing:-0.01em; }
+a { text-underline-offset:2px; text-decoration-thickness:1px; }
+body[data-q="upside"] { --pq:var(--q-upside); } body[data-q="risk"] { --pq:var(--q-risk); } body[data-q="speed"] { --pq:var(--q-speed); }
+body[data-q="money"] { --pq:var(--q-money); } body[data-q="retro"] { --pq:var(--q-retro); } body[data-q="discovery"] { --pq:var(--q-discovery); }
+
+/* masthead: one compact bar, then a one-line trust strip */
+.masthead { padding:0; margin-bottom:22px; }
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:10px 18px; flex-wrap:wrap; padding:2px 0 12px; border-bottom:1px solid var(--border-strong); position:relative; z-index:20; }
+.brand { display:inline-flex; align-items:center; gap:9px; font-family:var(--serif); font-weight:700; font-size:23px; letter-spacing:-0.01em; color:var(--ink); text-decoration:none; }
+.brand .logo-mark { width:26px; height:26px; }
+.site-nav { margin-top:0; font-size:15px; gap:2px; }
+.nav-groups { gap:2px; align-items:center; }
+.nav-link, .nav-group-btn { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:5px; padding:7px 11px; border-radius:8px; color:var(--ink-secondary); font-weight:600; border:1px solid transparent; }
+.nav-link:hover, .nav-group-btn:hover, .nav-group.open .nav-group-btn { color:var(--ink); background:var(--surface); border-color:var(--border); }
+.nav-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.nav-link.is-current, .nav-group.has-current .nav-group-btn { color:var(--ink); box-shadow:inset 0 -2px 0 var(--ink); border-radius:8px 8px 0 0; }
+.nav-menu { left:auto; right:0; min-width:290px; }
+.nav-menu .nl { font-size:15.5px; } .nav-menu .nh { font-size:13.5px; }
+.nav-menu a.is-current .nl { color:var(--ink); text-decoration:underline; }
+.trust { margin:10px 0 0; font-size:13.5px; color:var(--muted); }
+.trust summary { cursor:pointer; list-style:none; display:flex; flex-wrap:wrap; gap:2px 10px; align-items:baseline; }
+.trust summary::-webkit-details-marker { display:none; }
+.trust summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+.trust .mast-meta { margin:0; font-size:12.5px; color:var(--muted); }
+.trust .tw { color:var(--ink-secondary); } .trust .tw b { font-weight:600; } .trust .more { text-decoration:underline; white-space:nowrap; }
+.trust[open] .more { display:none; }
+.trust p { margin:8px 0 0; padding:12px 14px; background:var(--surface); border:1px solid var(--border); border-radius:8px; font-size:14.5px; color:var(--ink-secondary); max-width:74ch; line-height:1.5; }
+.page-title { font-size:clamp(28px,4.4vw,38px); line-height:1.12; margin:22px 0 0; padding-top:14px; position:relative; }
+body[data-q] .page-title::before { content:""; position:absolute; top:0; left:0; width:56px; height:5px; border-radius:3px; background:var(--pq); }
+.page-tagline { font-size:17px; line-height:1.5; color:var(--ink-secondary); margin:8px 0 0; max-width:64ch; }
+.conn-banner { margin:14px 0 0; font-size:15px; }
+
+/* evidence badge: five steps, darker and fuller = more sure. Same badge on every item. */
+.ev { display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; padding:3px 9px 3px 7px; border-radius:20px; background:var(--surface); border:1px solid var(--border-strong); line-height:1.2; vertical-align:middle; }
+.ev-pips { display:inline-flex; gap:2px; align-items:flex-end; height:12px; }
+.ev-pips { flex:none; }
+.ev-pips i { display:block; flex:none; width:4px; min-width:4px; border-radius:1px; background:var(--border-strong); height:4px; }
+.ev-pips i:nth-child(2) { height:6px; } .ev-pips i:nth-child(3) { height:8px; } .ev-pips i:nth-child(4) { height:10px; } .ev-pips i:nth-child(5) { height:12px; }
+.ev-1 .ev-pips i:nth-child(-n+1), .ev-2 .ev-pips i:nth-child(-n+2), .ev-3 .ev-pips i:nth-child(-n+3), .ev-4 .ev-pips i:nth-child(-n+4), .ev-5 .ev-pips i { background:var(--ink); }
+.ev.sm { font-size:12px; padding:2px 8px 2px 6px; }
+.ev-line { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:14.5px; color:var(--ink-secondary); margin:0 0 12px; max-width:70ch; }
+.ev-line b { color:var(--ink); font-weight:600; }
+.ev-ladder { display:grid; gap:10px; margin:12px 0 0; }
+.ev-ladder > div { display:grid; grid-template-columns:150px 1fr; gap:4px 12px; align-items:center; font-size:15px; color:var(--ink-secondary); }
+@media (max-width:600px) { .ev-ladder > div { grid-template-columns:1fr; } }
+
+/* entries: larger, titles wrap */
+.entry-title { white-space:normal; overflow:visible; text-overflow:clip; font-size:17px; line-height:1.35; font-weight:600; }
+.entry-summary { font-size:16.5px; color:var(--ink); } .entry-bullets, .callout { font-size:15.5px; }
+.badge.verdict { color:var(--surface); }
+.badge.field { background:var(--surface-2); border-color:var(--border); color:var(--ink-secondary); }
+.card h2 { font-size:21px; } .section-head h2 { font-size:21px; } .sources h2 { font-size:20px; }
+.entry { border-radius:10px; } .card { border-radius:12px; }
+footer.note { margin-top:36px; padding-top:18px; border-top:1px solid var(--border); font-size:13.5px; line-height:1.6; text-align:left; }
+footer.note a { color:var(--ink-secondary); }
+.stat .v { font-size:28px; }
+
+@media (max-width:768px) {
+  .topbar { padding-bottom:10px; }
+  .brand { font-size:21px; }
+  .site-nav { flex-direction:row; align-items:center; position:static; }
+  .nav-toggle { padding:8px 12px; font-size:15px; }
+  .nav-groups { position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:30; box-shadow:var(--shadow-2); border-color:var(--border-strong); }
+  .nav-groups { align-items:stretch; }
+  .nav-group { width:100%; }
+  .nav-link { display:flex; width:100%; padding:11px 10px; font-size:16px; font-weight:700; color:var(--ink); border-radius:7px; }
+  .nav-link.is-current { box-shadow:none; background:var(--accent-wash); border-radius:7px; }
+  .nav-group-btn { display:flex; width:100%; font-size:12px; padding:12px 10px 2px; border-top:1px solid var(--border); border-radius:0; margin-top:4px; }
+  .nav-menu a { padding:10px; }
+  .entry-title { font-size:16px; } .page-tagline { font-size:16px; }
+}
+/* charts take their page's question color */
+body[data-q] .card:has(.viz) { --accent:var(--pq); }
+
+</style>
+<style>
+
+  .hero { padding:22px 24px; }
+  .hero h2 { font-size:clamp(20px,2.6vw,26px); letter-spacing:-0.01em; margin:0 0 10px; max-width:42ch; }
+  .hero p { font-size:17px; color:var(--ink-secondary); margin:0 0 12px; max-width:68ch; }
+  .hero .cta { display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:10px 16px; border-radius:8px; font-weight:700; font-size:16px; text-decoration:none; border:1px solid var(--border-strong); color:var(--ink); background:var(--surface); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .btn:hover { filter:brightness(1.05); } .btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .h-sec { font-size:17px; margin:28px 2px 4px; } .h-sub { font-size:14.5px; color:var(--muted); margin:0 2px 12px; max-width:72ch; }
+  .q-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
+  .q { display:block; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--c, var(--accent)); border-radius:10px; padding:13px 15px; box-shadow:var(--shadow-1); }
+  .q:hover { border-color:var(--border-strong); border-left-color:var(--c, var(--accent)); box-shadow:var(--shadow-2); }
+  .q:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .q strong { display:block; font-size:16.5px; margin-bottom:3px; } .q span { display:block; font-size:14px; color:var(--ink-secondary); } .q em { display:block; font-style:normal; font-size:13.5px; font-weight:700; color:var(--link); margin-top:8px; }
+  .grades { display:grid; gap:6px; margin:10px 0 0; }
+  .grade { display:grid; grid-template-columns:28px 170px 1fr; gap:10px; align-items:center; font-size:14.5px; }
+  .grade .n { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:13.5px; font-family:"IBM Plex Mono",monospace; }
+  .grade b { font-size:14.5px; } .grade span:not(.n) { color:var(--ink-secondary); }
+  .lm { display:grid; grid-template-columns:110px 1fr; gap:12px; padding:10px 0; border-top:1px solid var(--border); }
+  .lm:first-child { border-top:none; } .lm .d { font-family:"IBM Plex Mono",monospace; font-size:13.5px; color:var(--muted); padding-top:2px; }
+  .lm a { font-weight:600; font-size:16px; color:var(--ink); text-decoration:none; } .lm a:hover { text-decoration:underline; }
+  .lm p { margin:3px 0 0; font-size:14px; color:var(--ink-secondary); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .disclose p { font-size:15.5px; color:var(--ink-secondary); margin:0 0 10px; max-width:72ch; }
+  @media (max-width:768px) { .two { grid-template-columns:1fr; } .grade { grid-template-columns:26px 1fr; row-gap:0; } .grade span:not(.n) { grid-column:2; } .grade .n { grid-row:span 2; align-self:start; } .lm { grid-template-columns:1fr; gap:2px; } .hero { padding:18px; } .hero .cta .btn { flex:1 1 100%; justify-content:center; } }
+
+  .wn-day { padding:16px 20px 8px; }
+  .wn-day > h2 { font-size:17px; margin:0; }
+  .wn-day > .sub { margin:2px 0 8px; }
+  .wn { display:grid; grid-template-columns:104px 1fr; gap:4px 14px; padding:11px 0; border-top:1px solid var(--border); }
+  .wn-k { font-size:12.5px; font-weight:700; padding-top:3px; color:var(--c); white-space:nowrap; }
+  .wn p { margin:0; font-size:16px; line-height:1.5; color:var(--ink); max-width:74ch; }
+  .wn a { color:var(--ink); text-decoration:none; } .wn a:hover { text-decoration:underline; }
+  .wn .meta { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin-top:4px; font-size:13px; color:var(--muted); }
+  .wn .meta .dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px; }
+  .wn.is-corrected { background:var(--warn-wash); border:1px solid var(--warn-wash-2); border-radius:8px; padding:11px 12px; margin:6px -12px; }
+  @media (max-width:600px) { .wn { grid-template-columns:1fr; } .wn-day { padding:14px 14px 6px; } .wn.is-corrected { margin:6px 0; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="masthead" id="masthead"></header>
+
+  <section class="card hero">
+    <h2>AI is moving fast. This site helps you keep up, calmly.</h2>
+    <p>Every week brings a new AI headline: a breakthrough, a warning, a record-breaking deal. It's hard to tell what's real, what's hype and what actually matters. Phase Transition collects the evidence in one place, explains it in plain English, and shows how solid each claim is.</p>
+    <p>It isn't here to cheer AI on or to scare you. The good news and the bad news get equal space, and you can check every claim against its source.</p>
+    <div class="cta"><a class="btn primary" href="index.html">Read today's five →</a><a class="btn" href="baseline.html">Where things stand</a><a class="btn" href="storyline.html">The story since 2023</a></div>
+  </section>
+
+  <div class="stat-grid" id="counts"></div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>How to read the evidence badge</h2>
+    <p class="sub" style="margin-bottom:6px">Every item on this site carries the same badge. It has five steps. More filled bars means more people have checked the claim, so you can be more sure of it. A huge claim with a low badge is "big if true," not a breakthrough.</p>
+    <div class="ev-ladder" id="ev-ladder"></div>
+    <p class="note" style="margin:14px 0 0">A badge can move up or down as new evidence comes in, and every change is logged. The small numbers next to sentences are footnotes: tap one to see the source. Words with a dotted underline have a plain-English explanation.</p>
+  </section>
+
+  <h2 class="h-sec">What do you want to know?</h2>
+  <p class="h-sub">Pick a question. Each one leads to a page that answers it with sources.</p>
+  <div class="q-grid">
+    <a class="q" href="index.html" style="--c:var(--ink)"><strong>What changed today?</strong><span>The five biggest changes of the day, each with its evidence badge.</span><em>Today →</em></a>
+    <a class="q" href="baseline.html" style="--c:var(--ink)"><strong>Where do things stand right now?</strong><span>The big questions and what the evidence says today.</span><em>Where things stand →</em></a>
+    <a class="q" href="discoveries.html" style="--c:var(--q-discovery)"><strong>Is AI actually discovering anything?</strong><span>Real findings in medicine, math, biology and more, each graded on how solid it is.</span><em>Discovery Feed →</em></a>
+    <a class="q" href="curve.html" style="--c:var(--q-speed)"><strong>How fast is it getting better?</strong><span>Test scores, how long AI can work on its own, and when experts think it will match us.</span><em>The Curve →</em></a>
+    <a class="q" href="upside.html" style="--c:var(--q-upside)"><strong>What good could it do?</strong><span>New medicines, faster science and everyday help: what's real so far and what's only promised.</span><em>What Could Go Right →</em></a>
+    <a class="q" href="risk.html" style="--c:var(--q-risk)"><strong>What could go wrong?</strong><span>Scams, job losses, misuse and loss of control: what's already happening and what's still a worry.</span><em>What Could Go Wrong →</em></a>
+    <a class="q" href="bubble.html" style="--c:var(--q-money)"><strong>Is all this money a bubble?</strong><span>The spending, the warning signs and the reasons it might hold up.</span><em>Bubble Watch →</em></a>
+    <a class="q" href="storyline.html" style="--c:var(--muted)"><strong>What's happened so far?</strong><span>Every major AI story since January 2023 on one scrollable timeline, one line each.</span><em>Timeline →</em></a>
+    <a class="q" href="voices.html" style="--c:var(--muted)"><strong>Who are the key players?</strong><span>The people and companies shaping AI, what they predict, and what they have at stake.</span><em>Voices &amp; Players →</em></a>
+  </div>
+
+  <div class="two" style="margin-top:28px">
+    <section class="card" style="margin:0">
+      <h2>Recent turning points</h2>
+      <p class="sub" style="margin-bottom:4px">The latest events we've marked as landmarks.</p>
+      <div id="landmarks"><p class="note">Loading…</p></div>
+      <p style="margin:10px 0 0"><a href="storyline.html" style="font-weight:700">See the whole timeline →</a></p>
+    </section>
+    <section class="card disclose" style="margin:0">
+      <h2>Who made this, and why</h2>
+      <p>Phase Transition is a hobby project by Richie Buchanan, a data analyst in Tennessee, built with Claude, an AI made by Anthropic. The goal is simple: make fast-moving AI news easier for anyone to follow and judge, in plain language instead of jargon.</p>
+      <p>Claude gathers and writes up the material, and a daily automatic check adds new items. Anthropic is one of the companies tracked here, so it's graded by the same rules as everyone else. AI can make mistakes even when it cites sources, so please check the sources before relying on anything. Nothing here is financial, medical, legal or career advice.</p>
+      <p style="margin:0"><a href="overview.html" style="font-weight:700">More about how the site works →</a></p>
+    </section>
+  </div>
+</div>
+<script>
+/* Phase Transition — shared client: Supabase, masthead/nav, footnotes, formatting, tooltip. */
+(function () {
+  const SUPABASE_URL = "https://acxdvzcohjayvmqdaoke.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_2n567u9zKgZ-L-M_yGRf5Q_HEV_p1-f";
+  const LONGEVITY_URL = "https://richiebuchanan.github.io/LongevityNews/";
+
+  /* Five places. A row is either [label, href, hint] (a direct link) or [label, [[href, label, hint], ...]] (a menu). */
+  const NAV = [
+    ["Today", "index.html", "The day's five biggest changes"],
+    ["Big questions", "baseline.html", "Where things stand on each big question"],
+    ["Explore", [["discoveries.html", "Discovery Feed", "Real things AI helped discover, graded"], ["upside.html", "What Could Go Right", "Cures, science, everyday help"], ["risk.html", "What Could Go Wrong", "Harms, misuse, loss of control"], ["bubble.html", "Bubble Watch", "Is spending getting ahead of reality?"], ["curve.html", "The Curve", "How fast AI is getting better"]]],
+    ["The Record", [["storyline.html", "Timeline", "Every major story since Jan 2023, one line each"], ["timeline.html", "The Record", "The full history, month by month"], ["voices.html", "Voices & Players", "Who's who, and what they have at stake"], ["media.html", "Podcasts & Video", "The best listening and watching"], ["whatsnew.html", "What's New", "The full log, including corrections"]]],
+    ["New here?", "start.html", "A two-minute tour and how the grades work"],
+  ];
+  const PAGES = NAV.flatMap(g => Array.isArray(g[1]) ? g[1] : [[g[1], g[0], g[2]]]);
+  const PAGE_Q = { "curve.html": "speed", "upside.html": "upside", "risk.html": "risk", "bubble.html": "money", "discoveries.html": "discovery" };
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const fmtDate = iso => { if (!iso) return "—"; const d = new Date(iso + (iso.length === 10 ? "T00:00:00" : "")); return isNaN(d) ? iso : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
+  const fmtMonth = iso => { if (!iso) return "—"; const d = new Date(iso + "T00:00:00"); return isNaN(d) ? iso : d.toLocaleDateString("en-US", { month: "short", year: "numeric" }); };
+  const fmtDateTime = iso => { if (!iso) return "—"; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }); };
+  const bullets = bp => typeof bp === "string" ? bp.split("\n").map(s => s.replace(/^-\s*/, "").trim()).filter(Boolean) : Array.isArray(bp) ? bp : [];
+  const todayISO = () => new Date().toISOString().slice(0, 10);
+
+  /* Evidence badge: the database grades 1 (best) to 5; readers see five steps, where more filled bars means more sure. */
+  const EV = {
+    5: { step: 1, name: "Claim", means: "A post, an interview or a video, without a source others can check.", next: "a written source that others can check" },
+    4: { step: 2, name: "Company says", means: "An announcement or demo from the people who made it.", next: "someone outside the company testing it" },
+    3: { step: 3, name: "Early", means: "Public, but not yet reviewed by outside experts.", next: "review by outside experts" },
+    2: { step: 4, name: "Solid", means: "Checked by outside experts: peer review, a fair trial, an official filing, or a confirmed event.", next: "other independent groups repeating it" },
+    1: { step: 5, name: "Confirmed", means: "Checked by outside experts and repeated.", next: "" },
+  };
+  const TIER_LABEL = { 1: EV[1].name, 2: EV[2].name, 3: EV[3].name, 4: EV[4].name, 5: EV[5].name };
+  const evTip = t => { const e = EV[t]; return `<strong>${e.name} · step ${e.step} of 5</strong>${e.means}${e.next ? ` To move up: ${e.next}.` : " This is the top step."}`; };
+  function evBadge(t, cls) {
+    const e = EV[t]; if (!e) return "";
+    return `<span class="ev ev-${e.step}${cls ? " " + cls : ""}" role="img" aria-label="Evidence: ${e.name}, step ${e.step} of 5" data-tip="${esc(evTip(t))}"><span class="ev-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>${e.name}</span>`;
+  }
+  const evLine = t => { const e = EV[t]; return e ? `<p class="ev-line">${evBadge(t)}<span>${e.means}${e.next ? ` <b>To move up:</b> ${e.next}.` : ""}</span></p>` : ""; };
+
+  /* The big questions: one color and one small picture each, used the same way on every page. */
+  const ico = d => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const Q = {
+    speed:     { label: "Speed",     color: "var(--q-speed)",     page: "curve.html",       icon: ico('<path d="M3 20h18"/><path d="M4 17c7-.5 11-4 13-12"/><path d="M13.5 6.5 17 5l1.5 3.5"/>') },
+    upside:    { label: "Upside",    color: "var(--q-upside)",    page: "upside.html",      icon: ico('<path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 5-3 8-8 7Z"/><path d="M12 15c0-3-2-5-7-5 0 4 2 6 7 5Z"/>') },
+    discovery: { label: "Discovery", color: "var(--q-discovery)", page: "discoveries.html", icon: ico('<path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/>') },
+    risk:      { label: "Risk",      color: "var(--q-risk)",      page: "risk.html",        icon: ico('<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5"/><path d="M12 17.2v.1"/>') },
+    money:     { label: "Money",     color: "var(--q-money)",     page: "bubble.html",      icon: ico('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.4 5.8 4.4 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.600-3-1.600"/><path d="M12 6v1.700M12 16.300V18"/>') },
+    retro:     { label: "Retro",     color: "var(--q-retro)",     page: "baseline.html",    icon: ico('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/><path d="M11 8v3.200l2 1.300"/>') },
+    record:    { label: "The Record", color: "var(--muted)",      page: "timeline.html",    icon: ico('<path d="M5 4h11l3 3v13H5V4Z"/><path d="M9 10h6M9 14h6"/>') },
+  };
+  const Q_OF_TRACK = { acceleration: "speed", upside: "upside", risk: "risk", bubble: "money", discovery: "discovery", retro: "retro" };
+  const Q_OF_TIMELINE = { money: "money", risk: "risk", policy: "record", models: "speed", discovery: "discovery", upside: "upside", people: "record" };
+  const DIR_LABEL = { escalating: "↑ Escalating", easing: "↓ Easing", neutral: "→ Neutral" };
+  const DIR_BY_TRACK = {
+    upside: { escalating: ["↑ Progress", "var(--down)"], easing: ["↓ Setback", "var(--up)"], neutral: ["→ Mixed", "var(--flat)"] },
+    risk: { escalating: ["↑ More worrying", "var(--up)"], easing: ["↓ Reassuring", "var(--down)"], neutral: ["→ Neither", "var(--flat)"] },
+    bubble: { escalating: ["↑ More bubble-like", "var(--up)"], easing: ["↓ Less bubble-like", "var(--down)"], neutral: ["→ Mixed", "var(--flat)"] },
+    acceleration: { escalating: ["↑ Speeding up", "var(--accent)"], easing: ["↓ Slowing down", "var(--flat)"], neutral: ["→ Neither", "var(--flat)"] },
+  };
+  const dirInfo = (track, dir) => (DIR_BY_TRACK[track] || DIR_BY_TRACK.risk)[dir] || ["", "var(--flat)"];
+
+  /* plain-English glossary: first use of each term on a page gets a dotted underline and a hover/tap definition */
+  const GLOSS = {
+    "peer-reviewed": "Checked by other independent experts before being published in a journal, like a referee reviewing a play before it counts.",
+    "preprint": "A research paper shared publicly before other experts have formally reviewed it. A first draft, basically.",
+    "randomized trial": "A fair test: people are split into groups by chance (like a coin flip), so any difference between groups is likely caused by the thing being tested.",
+    "randomized controlled trial": "A fair test: people are split into groups by chance (like a coin flip), so any difference between groups is likely caused by the thing being tested.",
+    "Phase III": "The final, largest round of testing a new drug in people, usually hundreds or thousands of patients, before it can be approved.",
+    "FDA": "The U.S. Food and Drug Administration, the government agency that approves new medicines.",
+    "annualized": "Taking one month's sales and multiplying by 12. A quick snapshot, not a full year of actual sales.",
+    "run rate": "Taking one month's sales and multiplying by 12. A quick snapshot, not a full year of actual sales.",
+    "IPO": "Initial public offering: when a private company first sells shares of itself on the stock market.",
+    "SEC": "The Securities and Exchange Commission, the U.S. agency that oversees the stock market. Companies must file honest reports with it.",
+    "METR": "An independent nonprofit that tests how capable and how risky AI systems are, like a crash-test lab for AI.",
+    "time horizon": "How long a task (measured in human working hours) an AI can finish on its own about half the time.",
+    "benchmark": "A standard test used to compare AI systems, like the SAT for computers.",
+    "sandbox": "A sealed-off practice area where AI can be tested without touching the real world, like a fenced playground.",
+    "scheming": "When an AI secretly works toward a goal while hiding it from the people overseeing it.",
+    "interpretability": "The science of looking inside an AI to see how it reaches its answers, like seeing a student's scratch work instead of just the final answer.",
+    "intelligence explosion": "The idea that once AI can improve AI, each improvement speeds up the next, like compound interest on intelligence.",
+    "superintelligence": "AI that is far smarter than the smartest humans at almost everything.",
+    "AGI": "Artificial general intelligence: AI that can do most thinking tasks as well as a capable person. Experts define it differently.",
+    "Metaculus": "A public forecasting website where thousands of people make and track predictions; their combined guess is often quite good.",
+    "circular": "When a company helps pay for its own customers' purchases. Sales look strong, but the money partly goes in a circle.",
+    "data center": "A giant warehouse full of computers. AI is trained and run in these.",
+    "proof": "In math, a step-by-step argument showing something is true for certain, not just usually true.",
+    "protein": "Tiny molecular machines that do most of the work in living things. Their shape decides what they do.",
+    "AlphaFold": "Google DeepMind's AI that predicts the 3D shape of proteins. Its creators won the 2024 Nobel Prize in Chemistry.",
+    "valuation": "What investors say a company is worth, based mostly on what they expect it to earn in the future.",
+    "productivity": "How much a worker produces in an hour. When it rises, an economy can pay people more without prices rising.",
+    "IMF": "The International Monetary Fund, a global organization that watches for financial risks around the world.",
+    "AI agent": "An AI that doesn't just answer questions but takes actions on its own, like clicking, coding or browsing, to finish a task.",
+    "Responsible Scaling Policy": "Anthropic's own rulebook that requires extra safety steps when its AI reaches certain danger levels.",
+    "aging clock": "A blood or DNA test that estimates how \"old\" your body seems, which can differ from your age in years.",
+    "mammogram": "An X-ray of the breast used to screen for cancer.",
+  };
+  function glossify(root) {
+    if (!root) return;
+    const terms = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+    const present = new Set([...document.querySelectorAll("abbr.gloss")].map(a => a.dataset.term));
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => {
+      const p = n.parentElement; if (!p || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+      if (p.closest("a, button, sup, abbr, script, style, select, option, .no-gloss, h1, label, .sources, .tooltip, svg")) return NodeFilter.FILTER_REJECT;
+      if (p.closest(".entry-body") && !p.closest(".entry.is-open")) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT; } });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const node of nodes) {
+      for (const t of terms) {
+        const key = t.toLowerCase(); if (present.has(key)) continue;
+        const re = new RegExp(`(^|[^A-Za-z-])(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})(s?)(?=[^A-Za-z-]|$)`, /[a-z]/.test(t) ? "i" : "");
+        const m = node.nodeValue.match(re); if (!m) continue;
+        const start = m.index + m[1].length, word = m[2] + m[3];
+        const after = node.splitText(start); after.nodeValue = after.nodeValue.slice(word.length);
+        const ab = document.createElement("abbr"); ab.className = "gloss"; ab.dataset.term = key; ab.tabIndex = 0; ab.textContent = word;
+        ab.dataset.tip = `<strong>${esc(t)}</strong>${esc(GLOSS[t])}`; node.parentNode.insertBefore(ab, after);
+        present.add(key); bindTips(ab.parentNode); break;
+      }
+    }
+  }
+
+  const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27 C 14 26, 21 22, 24 4" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="4" r="2.6" fill="var(--accent)"/><path d="M3 27 H29" stroke="var(--border-strong)" stroke-width="1.5"/></svg>`;
+
+  function header({ page, title, tagline }) {
+    const el = document.getElementById("masthead"); if (!el) return;
+    if (PAGE_Q[page]) document.body.dataset.q = PAGE_Q[page];
+    const nav = NAV.map(([label, target, hint], gi) => {
+      if (!Array.isArray(target)) return `<a class="nav-link${target === page ? " is-current" : ""}" href="${target}"${target === page ? ' aria-current="page"' : ""} title="${esc(hint)}">${esc(label)}</a>`;
+      const cur = target.some(([h]) => h === page);
+      const links = target.map(([href, l, h]) => `<a href="${href}"${href === page ? ' class="is-current" aria-current="page"' : ""}><span class="nl">${esc(l)}</span><span class="nh">${esc(h)}</span></a>`).join("");
+      return `<div class="nav-group${cur ? " has-current" : ""}"><button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="navm-${gi}">${esc(label)}<span class="caret" aria-hidden="true">▾</span></button><div class="nav-menu" id="navm-${gi}">${links}</div></div>`;
+    }).join("");
+    el.innerHTML = `
+      <div class="topbar">
+        <a class="brand" href="index.html">${LOGO}Phase Transition</a>
+        <nav class="site-nav" aria-label="Site"><button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-groups"><span aria-hidden="true">☰</span> Menu</button><div class="nav-groups" id="nav-groups">${nav}</div></nav>
+      </div>
+      <details class="trust"><summary><span class="mast-meta" id="mast-meta">Updated —</span><span class="tw"><b>Made with an AI. Trust, but double-check.</b> <span class="more">Why?</span></span></summary>
+        <p role="note">This site is put together by Claude, an AI made by Anthropic, from published sources, and it can make mistakes. When a company announces something, we treat it as a claim until outside experts confirm it. Every claim links to its source. Nothing here is financial, medical or career advice.</p></details>
+      ${title ? `<h1 class="page-title">${esc(title)}</h1>` : ""}
+      ${tagline ? `<p class="page-tagline">${tagline}</p>` : ""}
+      <p class="conn-banner" id="conn-state" hidden></p>`;
+    wireNav(el);
+  }
+  function wireNav(root) {
+    const groups = [...root.querySelectorAll(".nav-group")];
+    const closeAll = except => groups.forEach(g => { if (g !== except) { g.classList.remove("open"); g.querySelector(".nav-group-btn").setAttribute("aria-expanded", "false"); } });
+    groups.forEach(g => { const b = g.querySelector(".nav-group-btn");
+      b.addEventListener("click", e => { e.stopPropagation(); const o = !g.classList.contains("open"); closeAll(g); g.classList.toggle("open", o); b.setAttribute("aria-expanded", o); }); });
+    document.addEventListener("click", e => { if (!e.target.closest(".nav-group")) closeAll(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
+    const t = root.querySelector(".nav-toggle"), box = root.querySelector(".nav-groups");
+    t.addEventListener("click", () => { const o = !box.classList.contains("open"); box.classList.toggle("open", o); t.setAttribute("aria-expanded", o); });
+  }
+
+  let sb = null;
+  function client() {
+    if (sb) return sb;
+    if (!window.supabase || !window.supabase.createClient) { connState("error", "Couldn't load the Supabase client library. Check your connection and reload."); return null; }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); return sb;
+  }
+  function connState(status, msg) { const el = document.getElementById("conn-state"); if (!el) return; if (status === "ok") { el.hidden = true; return; } el.hidden = false; el.textContent = msg || ""; }
+  async function lastUpdate(extra = []) {
+    let run = null;
+    try { const { data } = await sb.from("phase_pipeline_runs").select("run_completed_at").order("run_completed_at", { ascending: false }).limit(1); run = data && data[0] ? data[0].run_completed_at : null; } catch {}
+    const ts = extra.concat([run]).filter(Boolean).map(t => new Date(t).getTime()).filter(t => !isNaN(t));
+    const el = document.getElementById("mast-meta"); if (el) el.textContent = ts.length ? `Updated ${fmtDateTime(new Date(Math.max(...ts)).toISOString())}` : "Updated —";
+  }
+
+  /* footnotes: cite(keysOrRefs) -> superscripts; renderSources() writes the numbered list */
+  let REFS = {}, CITES = new Map();
+  /* fetchAll: the database sends at most 1,000 rows per request, so read in pages until a short page comes back.
+     build() must return a fresh, fully ordered query each time it is called. */
+  async function fetchAll(build, pageSize = 1000) {
+    const rows = [];
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await build().range(from, from + pageSize - 1);
+      if (error) return { data: rows.length ? rows : null, error };
+      rows.push(...(data || []));
+      if (!data || data.length < pageSize) return { data: rows, error: null };
+    }
+  }
+  async function loadRefs() { try { const { data } = await fetchAll(() => sb.from("phase_references").select("key, citation, url, verified").order("key")); (data || []).forEach(r => REFS[r.key] = r); } catch {} }
+  function keysOf(x) {
+    if (!x) return [];
+    if (typeof x === "string") return [x];
+    if (Array.isArray(x)) return x.flatMap(r => typeof r === "string" ? [r] : r && r.type === "reference" && r.key ? [r.key] : []);
+    return [];
+  }
+  function cite(x) {
+    const keys = [...new Set(keysOf(x))]; if (!keys.length) return "";
+    const nums = keys.map(k => { if (!CITES.has(k)) CITES.set(k, CITES.size + 1); return CITES.get(k); });
+    return `<sup class="fn">${nums.map(n => `<a href="#src-${n}" title="Source ${n}">${n}</a>`).join(",")}</sup>`;
+  }
+  function resetCites() { CITES = new Map(); }
+  function renderSources() {
+    const el = document.getElementById("sources"); if (!el) return;
+    const entries = [...CITES.entries()].sort((a, b) => a[1] - b[1]);
+    if (!entries.length) { el.hidden = true; return; } el.hidden = false;
+    el.querySelector("ol").innerHTML = entries.map(([k, n]) => { const r = REFS[k];
+      const body = !r ? `<span class="unverified">Reference "${esc(k)}" not found</span>`
+        : `${esc(r.citation)} ${r.url && r.verified ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace(/^https?:\/\//, "").slice(0, 64))}${r.url.length > 72 ? "…" : ""} ↗</a>` : `<span class="unverified">link pending verification</span>`}`;
+      return `<li id="src-${n}">${body}</li>`; }).join("");
+    glossify(document.querySelector(".app"));
+  }
+  const SOURCES_HTML = `<section class="sources" id="sources" hidden><h2>Sources</h2><p>The little numbers on this page point here. Each one links to the study, filing or report the claim is based on, so you can check it yourself. Words with a dotted underline have a plain-English definition: hover over them or tap them.</p><ol></ol></section>`;
+
+  /* expandable entries */
+  function wireEntries(root = document) {
+    root.querySelectorAll(".entry").forEach(e => { const h = e.querySelector(".entry-head"); if (!h || h.dataset.wired) return; h.dataset.wired = "1";
+      h.addEventListener("click", () => { const o = e.classList.toggle("is-open"); h.setAttribute("aria-expanded", o); if (o) glossify(document.querySelector(".app")); }); });
+    bindTips(root);
+  }
+  function jumpToHash(prefix) {
+    if (!location.hash.startsWith("#" + prefix)) return;
+    const e = document.getElementById(location.hash.slice(1)); if (!e) return;
+    e.hidden = false; e.classList.add("is-open"); e.scrollIntoView({ behavior: "smooth", block: "start" }); e.classList.add("is-highlighted");
+  }
+
+  /* tooltip */
+  let tip = null;
+  function tooltip() { if (!tip) { tip = document.createElement("div"); tip.className = "tooltip"; tip.setAttribute("role", "status"); document.body.appendChild(tip); } return tip; }
+  function showTip(html, evt) { const t = tooltip(); t.innerHTML = html; t.style.display = "block"; const pad = 14; let x = evt.clientX + pad, y = evt.clientY + pad; const r = t.getBoundingClientRect(); if (x + r.width > innerWidth - 8) x = evt.clientX - r.width - pad; if (y + r.height > innerHeight - 8) y = evt.clientY - r.height - pad; t.style.left = x + "px"; t.style.top = y + "px"; }
+  function hideTip() { if (tip) tip.style.display = "none"; }
+  function bindTips(root) { root.querySelectorAll("[data-tip]").forEach(n => { if (n.dataset.tipBound) return; n.dataset.tipBound = "1"; n.addEventListener("mousemove", e => showTip(n.dataset.tip, e)); n.addEventListener("mouseleave", hideTip); n.addEventListener("focus", e => { const b = n.getBoundingClientRect(); showTip(n.dataset.tip, { clientX: b.right, clientY: b.top }); }); n.addEventListener("blur", hideTip); }); }
+
+  /* generic signal entry (Risk, Bubble, Curve pages) */
+  function signalEntry(s) {
+    const [dlabel, color] = dirInfo(s.track, s.direction);
+    return `<article class="entry" id="signal-${s.id}" data-id="${s.id}" data-category="${esc(s.category || "")}" data-direction="${esc(s.direction || "")}" data-search="${esc([s.title, s.summary, s.category, s.source_site].join(" ").toLowerCase())}" style="border-left-color:${color}">
+      <button class="entry-head" type="button" aria-expanded="false">
+        <div class="score-badge" title="${s.track === "upside" ? "How big a deal" : "How serious"}: ${s.severity ?? "–"} out of 5">${s.severity ?? "–"}<span>${s.track === "upside" ? "SIZE" : "LEVEL"}</span></div>
+        <div class="entry-main"><p class="entry-title">${esc(s.title)}</p><div class="badges">
+          ${s.date_found === todayISO() ? `<span class="badge new-badge">New</span>` : ""}
+          ${s.direction ? `<span class="badge" style="color:${color};border-color:currentColor;font-weight:600">${dlabel}</span>` : ""}
+          ${s.category ? `<span class="badge field">${esc(s.category)}</span>` : ""}
+          ${evBadge(s.reality_tier, "sm")}
+          <span class="badge">${esc(s.source_site || "")}</span><span class="badge mono">${fmtDate(s.source_publish_date)}</span>
+        </div></div>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="entry-body"><div class="entry-body-inner"><div class="entry-body-content">
+        <p class="entry-summary">${esc(s.summary)}${cite(s.reference_key)}</p>
+        ${evLine(s.reality_tier)}
+        ${s.analogy ? `<p class="callout analogy"><strong>Think of it this way:</strong> ${esc(s.analogy)}</p>` : ""}
+        <ul class="entry-bullets">${bullets(s.bullet_points).map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+        ${s.why_it_matters ? `<p class="callout"><strong>Why it matters:</strong> ${esc(s.why_it_matters)}</p>` : ""}
+        ${s.hype_check ? `<p class="callout hype"><strong>Reality check:</strong> ${esc(s.hype_check)}</p>` : ""}
+        ${s.counterpoint ? `<p class="callout counter"><strong>The other side:</strong> ${esc(s.counterpoint)}</p>` : ""}
+        ${s.conflict_note ? `<p class="entry-meta"><strong>Who has a stake:</strong> ${esc(s.conflict_note)}</p>` : ""}
+        <a class="entry-link" href="${esc(s.link)}" target="_blank" rel="noopener">Read source ↗</a>
+      </div></div></div></article>`;
+  }
+
+  /* boot helper */
+  async function boot(opts, fn) {
+    header(opts);
+    document.querySelector(".app").insertAdjacentHTML("beforeend", (opts.sources === false ? "" : SOURCES_HTML) + `<footer class="note">Phase Transition is put together by Claude, an AI made by Anthropic, and it can make mistakes. Every claim links to its source. Nothing here is financial, medical or career advice.<br><a href="start.html">New here?</a> · <a href="overview.html">About this site</a> · <a href="whatsnew.html">Every change and correction</a> · Sister site: <a href="${LONGEVITY_URL}" target="_blank" rel="noopener">Longevity News ↗</a></footer>`);
+    connState("loading", "Connecting to Supabase…");
+    if (!client()) return;
+    await loadRefs();
+    try { await fn(sb); connState("ok"); glossify(document.querySelector(".app")); bindTips(document); } catch (e) { connState("error", `Couldn't load data (${e.message || e}). Try reloading.`); console.error(e); }
+  }
+
+  window.PT = { esc, fmtDate, fmtMonth, fmtDateTime, bullets, todayISO, TIER_LABEL, EV, evBadge, evLine, Q, Q_OF_TRACK, Q_OF_TIMELINE, DIR_LABEL, dirInfo, glossify, LONGEVITY_URL,
+    boot, lastUpdate, connState, fetchAll, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, get sb() { return sb; } };
+})();
+
+</script>
+<script>
+PT.boot({ page: "start.html", title: "New here? Start with this.", tagline: "A two-minute tour of what this site is and how to read it.", sources: false }, async sb => {
+  document.getElementById("ev-ladder").innerHTML = [5, 4, 3, 2, 1].map(t => `<div><span>${PT.evBadge(t)}</span><span>${PT.esc(PT.EV[t].means)}</span></div>`).join("");
+  const count = async t => { const { count: c } = await sb.from(t).select("id", { count: "exact", head: true }); return c ?? "—"; };
+  const [t, d, r, lm] = await Promise.all([count("phase_timeline"), count("phase_discoveries"), count("phase_references"),
+    sb.from("phase_timeline").select("id,event_date,title,blurb,category").eq("landmark", true).order("event_date", { ascending: false }).limit(5)]);
+  const tile = (k, v, dd, href) => `<a class="stat" href="${href}" style="text-decoration:none;color:inherit"><p class="k">${k}</p><p class="v">${v}</p><p class="d">${dd}</p></a>`;
+  document.getElementById("counts").innerHTML = tile("Events on the timeline", t, "January 2023 to today", "storyline.html") + tile("Discoveries graded", d, "From \"claim\" to \"confirmed\"", "discoveries.html") + tile("Sources checked", r, "Every claim links to one", "overview.html");
+  const rows = (lm.data || []);
+  document.getElementById("landmarks").innerHTML = rows.length ? rows.map(x => `<div class="lm"><div class="d">${PT.fmtDate(x.event_date)}</div><div><a href="storyline.html#tl-${x.id}">${PT.esc(x.title)}</a>${x.blurb ? `<p>${PT.esc(x.blurb)}</p>` : ""}</div></div>`).join("") : `<p class="note">No landmarks yet.</p>`;
+  await PT.lastUpdate();
+});
+</script>
+</body>
+</html>
