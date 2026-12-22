@@ -314,6 +314,9 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
   .cols h3 { font-size:13.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--accent); margin:0 0 8px; }
   .cols .arrow-list { font-size:14.5px; }
   .changelog { font-size:14px; color:var(--ink-secondary); }
+  .clip:not(.open):not(.k5) > li:nth-child(n+4), .clip.k5:not(.open) > li:nth-child(n+6) { display:none; }
+  .clip-btn { all:unset; box-sizing:border-box; cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin-top:8px; padding:7px 14px; border:1px solid var(--border-strong); border-radius:20px; background:var(--surface); font-size:14.5px; font-weight:600; color:var(--ink); }
+  .clip-btn:hover { background:var(--surface-2); } .clip-btn:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   @media (max-width:860px) { .q-grid, .cols { grid-template-columns:1fr; } }
 </style>
 </head>
@@ -604,7 +607,22 @@ const { esc, cite, fmtDateTime } = PT;
 const DIR = { up: { t: "Rising", c: "var(--accent)" }, down: { t: "Falling", c: "var(--accent)" }, flat: { t: "Steady", c: "var(--flat)" } };
 const LINKS = { acceleration: "curve.html", discovery: "discoveries.html", risk: "risk.html", bubble: "bubble.html", upside: "upside.html" };
 let VERSIONS = [];
-const li = items => (items || []).map(it => `<li>${it.label ? `<span class="item-label">${esc(it.label)}:</span>` : ""}${esc(it.text)}${cite(it.source_refs)}</li>`).join("");
+const li = items => (items || []).map(it => typeof it === "string" ? { text: it } : it).map(it => `<li>${it.label ? `<span class="item-label">${esc(it.label)}:</span>` : ""}${esc(it.text)}${cite(it.source_refs)}</li>`).join("");
+const KEEP = 3;
+const clip = (items, cls) => { const n = (items || []).length, id = "cl-" + (++clipN);
+  return `<ul class="arrow-list${cls ? " " + cls : ""}${n > KEEP ? " clip" : ""}" id="${id}">${li(items)}</ul>${n > KEEP ? `<button type="button" class="clip-btn" aria-expanded="false" aria-controls="${id}" data-n="${n}">Show all ${n} <span aria-hidden="true">▾</span></button>` : ""}`; };
+let clipN = 0;
+document.addEventListener("click", e => { const b = e.target.closest(".clip-btn"); if (!b) return;
+  const ul = document.getElementById(b.getAttribute("aria-controls")), open = ul.classList.toggle("open");
+  b.setAttribute("aria-expanded", open); b.innerHTML = open ? 'Show fewer <span aria-hidden="true">▴</span>' : `Show all ${b.dataset.n} <span aria-hidden="true">▾</span>`;
+  if (!open && ul.getBoundingClientRect().top < 0) ul.closest(".card, .sources").scrollIntoView({ block: "start" }); });
+/* a list that is already on the page (What to watch next, Sources): keep five rows, add the button once */
+function clipList(ul, noun) { if (!ul) return; const n = ul.children.length; let b = ul.nextElementSibling;
+  if (!b || !b.classList.contains("clip-btn")) { if (!ul.id) ul.id = "cl-" + (++clipN); ul.insertAdjacentHTML("afterend", `<button type="button" class="clip-btn" aria-controls="${ul.id}"></button>`); b = ul.nextElementSibling; }
+  ul.classList.add("clip", "k5"); ul.classList.remove("open"); b.hidden = n <= 5; b.dataset.n = n + (noun ? " " + noun : ""); b.setAttribute("aria-expanded", "false"); b.innerHTML = `Show all ${b.dataset.n} <span aria-hidden="true">▾</span>`; }
+/* a footnote number points into the sources list: open the list first so the jump lands */
+const openSources = () => { const ol = document.querySelector("#sources ol"), b = ol && ol.nextElementSibling; if (ol && !ol.classList.contains("open") && b && !b.hidden) b.click(); };
+document.addEventListener("click", e => { if (e.target.closest('a[href^="#src-"]')) openSources(); }, true);
 function render(v) {
   PT.resetCites();
   const d = v.document;
@@ -617,15 +635,18 @@ function render(v) {
   document.getElementById("q-details").innerHTML = (d.questions || []).map(q => `
     <section class="card q-detail" id="q-${esc(q.key)}"><h2>${esc(q.question)} <span class="badge field">${esc(q.reading)}</span></h2>${q.plain ? `<p class="plain" style="margin-top:10px"><strong>In plain English:</strong> ${esc(q.plain)}</p>` : ""}
       <div class="cols">
-        <div><h3>What we know for sure</h3><ul class="arrow-list">${li(q.what_we_know)}</ul></div>
-        <div><h3>What people disagree about</h3><ul class="arrow-list contested">${li(q.what_is_contested)}</ul></div>
-        <div><h3>What would change our mind</h3><ul class="arrow-list change">${li(q.what_would_change_our_mind)}</ul></div>
+        <div><h3>What we know for sure</h3>${clip(q.what_we_know)}</div>
+        <div><h3>What people disagree about</h3>${clip(q.what_is_contested, "contested")}</div>
+        <div><h3>What would change our mind</h3>${clip(q.what_would_change_our_mind, "change")}</div>
       </div>
       ${LINKS[q.key] ? `<p style="margin:6px 0 0"><a href="${LINKS[q.key]}" style="font-size:14px;font-weight:600;text-decoration:none">See all the evidence →</a></p>` : ""}
     </section>`).join("");
   document.getElementById("watch-list").innerHTML = li(d.watch_list);
   document.getElementById("changelog").innerHTML = (v.changelog || []).length ? `<strong>Changes in this version:</strong><ul class="arrow-list" style="margin-top:6px">${li(v.changelog)}</ul>` : "";
   PT.renderSources();
+  clipList(document.getElementById("watch-list")); clipList(document.querySelector("#sources ol"), "sources");
+  if (!clipList.started && /^#src-/.test(location.hash)) openSources();
+  clipList.started = true;
 }
 const jumpQ = () => { if (/^#q-/.test(location.hash)) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView({ block: "start" }); } };
 PT.boot({ page: "baseline.html", title: "Where things stand", tagline: "The big questions, one at a time: our current answer to each, the evidence behind it, and what would change our mind." }, async sb => {
