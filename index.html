@@ -330,7 +330,8 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
   .ev-d[open] summary u { display:none; }
   .ev-d p { margin:8px 0 2px; font-size:15px; color:var(--ink-secondary); max-width:56ch; }
   .ev-d p b { color:var(--ink); font-weight:600; }
-  .more-today { margin:16px 0 0; font-size:16px; } .more-today a { font-weight:700; }
+  .more-today { margin:18px 0 0; font-size:16px; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; } .more-today a { font-weight:700; }
+  .more-today .btn { font-size:16px; padding:11px 20px; } .more-today .btn[disabled] { opacity:.6; cursor:default; } .more-left { color:var(--muted); font-size:15px; }
   .q-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
   .qs { display:block; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-left:5px solid var(--c); border-radius:10px; padding:12px 14px; box-shadow:var(--shadow-1); }
   .qs:hover { border-color:var(--border-strong); border-left-color:var(--c); } .qs:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -709,14 +710,31 @@ PT.boot({ page: "index.html", sources: false }, async sb => {
       ups = ups.concat(prev || []);
     }
     const pool = ups.slice(0, 24), rel = await related(sb, pool);
-    const cands = pool.map(u => { const row = (rel[u.related_table] || {})[u.related_id] || null; return { u, row, q: qKey(u, row) }; });
+    const wrap = (list, r) => list.map(u => { const row = (r[u.related_table] || {})[u.related_id] || null; return { u, row, q: qKey(u, row) }; });
+    const cands = wrap(pool, rel);
     const five = pickFive(cands);
     const isToday = day === localISO();
     document.getElementById("day-kicker").textContent = isToday ? "Today · " + dayName(day) : "Latest update · " + dayName(day);
     document.getElementById("day-title").textContent = isToday ? "What changed in AI today" : "What changed in AI";
     box.innerHTML = five.length ? five.map(card).join("") : `<p class="empty-state">Nothing new has been filed yet. Check back later today.</p>`;
-    const rest = total - five.filter(c => c.u.update_date === day).length;
-    if (rest > 0) { const m = document.getElementById("more-today"); m.innerHTML = `That's the five that matter most. <a href="whatsnew.html">See the other ${rest} change${rest === 1 ? "" : "s"} from ${isToday ? "today" : "that day"} →</a>`; m.hidden = false; }
+    /* after the five: the rest of the day, five at a time, biggest first */
+    const shown = new Set(five.map(c => c.u.id)); let queue = ups.filter(u => !shown.has(u.id)), n = five.length;
+    const m = document.getElementById("more-today"), dayWord = isToday ? "today" : "that day";
+    const drawMore = () => {
+      m.hidden = false;
+      if (!queue.length) { m.innerHTML = n > 5 ? `That's everything from ${dayWord}. <a href="whatsnew.html">See earlier days →</a>` : ""; m.hidden = n <= 5; return; }
+      const k = Math.min(5, queue.length);
+      m.innerHTML = `${n === 5 ? "Those are the five that matter most. " : ""}<button type="button" class="btn primary" id="more-btn">Show ${k === 5 ? "the next 5" : k === 1 ? "the last one" : `the last ${k}`}</button> <span class="more-left">${queue.length} more from ${dayWord}</span>`;
+      document.getElementById("more-btn").addEventListener("click", async ev => {
+        const btn = ev.currentTarget; btn.disabled = true; btn.textContent = "Loading…";
+        try {
+          const batch = queue.slice(0, 5), r = await related(sb, batch), start = n;
+          box.insertAdjacentHTML("beforeend", wrap(batch, r).map((c, i) => card(c, start + i)).join(""));
+          queue = queue.slice(5); n += batch.length; PT.bindTips(box); drawMore();
+        } catch (e) { console.error(e); btn.disabled = false; btn.textContent = "Couldn't load. Try again"; }
+      });
+    };
+    drawMore();
   } else box.innerHTML = `<p class="empty-state">Nothing has been filed yet.</p>`;
 
   /* where things stand: one tile per big question, straight from State of the Frontier */
