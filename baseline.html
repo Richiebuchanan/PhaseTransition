@@ -187,6 +187,12 @@ sup.fn { font-size:11.5px; line-height:0; margin-left:2px; white-space:nowrap; }
 .data-table { width:100%; border-collapse:collapse; font-size:14px; margin-top:10px; }
 .data-table th, .data-table td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
 .data-table th { font-size:12.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+.retro-flags { margin-top:18px; padding-top:14px; border-top:1px solid var(--border); }
+.retro-flags h3 { margin:0 0 6px; } .retro-flags h4 { margin:18px 0 4px; font-size:14px; }
+.rf-wrap { overflow-x:auto; } .rf-table td:first-child { min-width:240px; } .rf-table td:last-child { min-width:220px; }
+.rf-sub { font-size:12.5px; color:var(--muted); margin-top:3px; } .rf-claim, .rf-status { font-size:13.5px; margin-top:5px; }
+.rf-who { font-size:13.5px; min-width:120px; } .rf-summary { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
+.rf-log summary { cursor:pointer; font-size:12.5px; color:var(--link); margin-top:5px; } .rf-log pre { white-space:pre-wrap; font-size:12px; margin:4px 0 0; color:var(--ink-secondary); font-family:inherit; }
 .data-table td.num { font-family:"IBM Plex Mono",monospace; text-align:right; white-space:nowrap; }
 .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
 .stat { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; box-shadow:var(--shadow-1); }
@@ -623,6 +629,63 @@ function clipList(ul, noun) { if (!ul) return; const n = ul.children.length; let
 /* a footnote number points into the sources list: open the list first so the jump lands */
 const openSources = () => { const ol = document.querySelector("#sources ol"), b = ol && ol.nextElementSibling; if (ol && !ol.classList.contains("open") && b && !b.hidden) b.click(); };
 document.addEventListener("click", e => { if (e.target.closest('a[href^="#src-"]')) openSources(); }, true);
+/* Retro BS detection: each specific flag followed until there's an answer (phase_retro_flags, phase_retro_totals) */
+const RF_STATUS = {
+  flagged:             { t: "Flagged, no answer yet",   c: "var(--muted)" },
+  author_responded:    { t: "Author responded",          c: "var(--link)" },
+  under_investigation: { t: "Being investigated",        c: "var(--q-money)" },
+  error_confirmed:     { t: "Error confirmed",           c: "var(--q-risk)" },
+  corrected:           { t: "Corrected",                 c: "var(--q-risk)" },
+  retracted:           { t: "Retracted",                 c: "var(--q-risk)" },
+  cleared:             { t: "Flag was wrong",            c: "var(--q-upside)" },
+  disputed:            { t: "Disputed",                  c: "var(--q-money)" },
+  unsupported:         { t: "Claim not supported",       c: "var(--q-upside)" },
+  unverified:          { t: "Not checked yet",           c: "var(--muted)" }
+};
+const RF_KIND = { paper: "Paper", image: "Images", video: "Video", statement: "Statement", other: "Other" };
+let RF_DATA = null;
+async function loadRetroFlags() {
+  if (RF_DATA) return RF_DATA;
+  const [f, t] = await Promise.all([
+    PT.sb.from("phase_retro_flags").select("*").eq("active", true).order("sort_order", { ascending: true, nullsFirst: false }).order("id"),
+    PT.sb.from("phase_retro_totals").select("*").order("observed_on", { ascending: false })
+  ]);
+  if (f.error) throw f.error;
+  RF_DATA = { flags: f.data || [], totals: t.error ? [] : (t.data || []) };
+  return RF_DATA;
+}
+async function renderRetroFlags() {
+  const box = document.getElementById("retro-flags"); if (!box) return;
+  let d; try { d = await loadRetroFlags(); } catch (e) { box.querySelector(".rf-note").textContent = "Couldn't load the cases. Try reloading."; console.error(e); return; }
+  // newest reading per tracker + metric
+  const seen = {}, latest = [];
+  d.totals.forEach(r => { const k = r.tracker + "|" + r.metric; if (!seen[k]) { seen[k] = 1; latest.push(r); } });
+  const byTracker = {}; latest.forEach(r => (byTracker[r.tracker] = byTracker[r.tracker] || []).push(r));
+  const totalsHtml = Object.keys(byTracker).length ? `<div class="rf-totals"><h4>What the trackers count</h4><table class="data-table"><thead><tr><th>Tracker</th><th>Count</th><th class="num">Number</th><th>As of</th></tr></thead><tbody>${
+    Object.entries(byTracker).map(([tr, rows]) => rows.map((r, i) => `<tr>${i === 0 ? `<td rowspan="${rows.length}"><strong>${esc(tr)}</strong></td>` : ""}<td>${esc(r.label || r.metric)}${r.note ? `<div class="rf-sub">${esc(r.note)}</div>` : ""}</td><td class="num">${Number(r.value).toLocaleString("en-US")}</td><td style="white-space:nowrap">${PT.fmtDate(r.observed_on)}${r.reference_key ? cite([{ key: r.reference_key, type: "reference" }]) : ""}</td></tr>`).join("")).join("")
+  }</tbody></table><p class="rf-sub">A flag is a question, not a verdict. These are each tracker's own counts.</p></div>` : "";
+  const counts = {}; d.flags.forEach(x => counts[x.status] = (counts[x.status] || 0) + 1);
+  const summary = Object.entries(counts).map(([k, n]) => `<span class="badge"><span class="dot" style="background:${(RF_STATUS[k] || RF_STATUS.flagged).c}"></span>${n} ${esc((RF_STATUS[k] || { t: k }).t.toLowerCase())}</span>`).join(" ");
+  const rows = d.flags.map(x => { const st = RF_STATUS[x.status] || { t: x.status, c: "var(--muted)" };
+    const log = (x.update_log || "").trim();
+    return `<tr id="flag-${x.id}">
+      <td><strong>${x.link ? `<a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</strong>
+        <div class="rf-sub">${esc(RF_KIND[x.kind] || x.kind)}${x.subject ? ` · ${esc(x.subject)}` : ""}</div>
+        ${x.claim ? `<div class="rf-claim"><span class="item-label">The flag:</span> ${esc(x.claim)}</div>` : ""}
+        ${x.analogy ? `<div class="rf-sub"><em>${esc(x.analogy)}</em></div>` : ""}</td>
+      <td class="rf-who">${esc(x.flagged_by || "")}${x.flagged_on ? `<div class="rf-sub">${PT.fmtDate(x.flagged_on)}</div>` : ""}${x.tool ? `<div class="rf-sub">${esc(x.tool)}</div>` : ""}</td>
+      <td><span class="badge" style="color:${st.c};border-color:currentColor;font-weight:600">${esc(st.t)}</span>
+        ${x.status_note ? `<div class="rf-status">${esc(x.status_note)}${cite((x.reference_keys || []).map(k => ({ key: k, type: "reference" })))}</div>` : ""}
+        <div class="rf-sub">${x.status_changed_on ? `Latest news ${PT.fmtDate(x.status_changed_on)}` : ""}${x.last_checked ? ` · checked ${PT.fmtDate(x.last_checked)}` : ""}</div>
+        ${log ? `<details class="rf-log"><summary>History</summary><pre>${esc(log)}</pre></details>` : ""}</td></tr>`; }).join("");
+  box.innerHTML = `<h3>Flags we're following</h3>
+    <p class="rf-sub" style="margin-top:0">Each specific thing an AI check flagged, followed until there's an answer: confirmed, corrected, retracted, cleared or debunked. Checked on every site refresh.</p>
+    <div class="rf-summary">${summary}</div>
+    <div class="rf-wrap"><table class="data-table rf-table"><thead><tr><th>What was flagged</th><th>Flagged by</th><th>Where it stands</th></tr></thead><tbody>${rows || `<tr><td colspan="3">No cases yet.</td></tr>`}</tbody></table></div>
+    ${totalsHtml}`;
+  PT.renderSources(); PT.bindTips(box);
+  if (/^#flag-/.test(location.hash)) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView({ block: "center" }); }
+}
 function render(v) {
   PT.resetCites();
   const d = v.document;
@@ -639,8 +702,10 @@ function render(v) {
         <div><h3>What people disagree about</h3>${clip(q.what_is_contested, "contested")}</div>
         <div><h3>What would change our mind</h3>${clip(q.what_would_change_our_mind, "change")}</div>
       </div>
+      ${q.key === "retro" ? `<div id="retro-flags" class="retro-flags"><h3>Flags we're following</h3><p class="rf-note">Loading the cases…</p></div>` : ""}
       ${LINKS[q.key] ? `<p style="margin:6px 0 0"><a href="${LINKS[q.key]}" style="font-size:14px;font-weight:600;text-decoration:none">See all the evidence →</a></p>` : ""}
     </section>`).join("");
+  renderRetroFlags();
   document.getElementById("watch-list").innerHTML = li(d.watch_list);
   document.getElementById("changelog").innerHTML = (v.changelog || []).length ? `<strong>Changes in this version:</strong><ul class="arrow-list" style="margin-top:6px">${li(v.changelog)}</ul>` : "";
   PT.renderSources();
