@@ -1,0 +1,16 @@
+{
+  "name": "Phase Transition",
+  "short_name": "Phase Transition",
+  "description": "What changed in AI today, and how sure are we? Every claim sourced and graded.",
+  "id": "./",
+  "start_url": "./index.html?source=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#f7f3ea",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

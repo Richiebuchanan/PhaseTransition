@@ -19,6 +19,15 @@
 <meta name="twitter:title" content="Phase Transition: AI news without the hype or the panic">
 <meta name="twitter:description" content="A plain-English tracker of what AI is really discovering, how fast it&#x27;s improving, what could go right, what could go wrong, and whether it&#x27;s a bubble. Every claim sourced and graded.">
 <meta name="twitter:image" content="https://richiebuchanan.github.io/PhaseTransition/og-image.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Phase Transition">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f3ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<script>/* installable app: offline copy of the last stories loaded */ if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 27 C 14 26, 21 22, 24 4' fill='none' stroke='%231c1a17' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='4' r='2.6' fill='%231c1a17'/%3E%3C/svg%3E">
 <script>/* old links to the Discovery Feed used index.html#discovery-… */ if (/^#(discovery|signal)-/.test(location.hash)) location.replace("discoveries.html" + location.hash);</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -344,6 +353,19 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
   .newhere a { font-weight:700; }
   @media (max-width:768px) { .ev-d { flex:1 1 100%; } .q-strip { grid-template-columns:1fr 1fr; } .d5 { padding:16px 15px 14px; } .day-head { margin-top:20px; } }
   @media (max-width:420px) { .q-strip { grid-template-columns:1fr; } }
+  /* Install on your phone (installable app) */
+  .install-card { display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border-strong); border-radius:12px; padding:12px 16px; margin:22px 0; font-size:16px; }
+  .install-card[hidden] { display:none; } .install-card p { margin:0; flex:1 1 220px; }
+  .install-actions { display:flex; gap:8px; align-items:center; }
+  .install-btn { font:inherit; font-weight:700; font-size:15px; background:var(--accent); color:var(--accent-ink); border:0; border-radius:999px; padding:9px 16px; cursor:pointer; }
+  .install-later { font:inherit; font-size:15px; background:none; border:0; color:var(--muted); cursor:pointer; padding:9px 6px; }
+  .install-link { font:inherit; font-weight:700; background:none; border:0; padding:0; color:var(--link); text-decoration:underline; cursor:pointer; }
+  #install-dialog { border:1px solid var(--border-strong); border-radius:14px; background:var(--surface); color:var(--ink); padding:20px 22px; max-width:420px; width:calc(100% - 32px); box-shadow:var(--shadow-2); }
+  #install-dialog::backdrop { background:rgba(0,0,0,.35); }
+  #install-dialog h2 { font-family:var(--serif); font-size:22px; margin:0 0 10px; }
+  #install-dialog ol { padding-left:22px; margin:0 0 12px; font-size:16px; } #install-dialog li { margin:0 0 8px; }
+  #install-dialog .share-ico { display:inline-block; vertical-align:-3px; width:18px; height:18px; }
+  #install-dialog .fine { color:var(--muted); font-size:14px; margin:0 0 14px; }
 </style>
 </head>
 <body>
@@ -356,16 +378,22 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
       <p>Five stories, about five minutes. Each one shows how sure we are, and you can check the source yourself.</p>
     </div>
 
+
+
     <div class="since" id="since" hidden></div>
 
     <div class="d5-list" id="daily-five"><p class="note">Loading today's five…</p></div>
     <p class="more-today" id="more-today" hidden></p>
+    <div class="install-card" id="install-card" hidden>
+      <p><strong>Put Phase Transition on your Home Screen.</strong> It opens like an app and keeps the last stories you loaded for reading offline.</p>
+      <div class="install-actions"><button type="button" class="install-btn" id="install-btn">Show me how</button><button type="button" class="install-later" id="install-later">Not now</button></div>
+    </div>
 
     <h2 class="h-sec">Where things stand</h2>
     <p class="h-sub">The big questions, and what the evidence says right now. A reading changes only when the evidence does.</p>
     <div class="q-strip" id="q-strip"></div>
 
-    <p class="newhere">New here? <a href="start.html">Take the two-minute tour →</a> It explains what this site is and how the evidence badges work.</p>
+    <p class="newhere">New here? <a href="start.html">Take the two-minute tour →</a> It explains what this site is and how the evidence badges work.<span id="install-more" hidden> Reading on a phone? <button type="button" class="install-link" id="install-link">Add this site to your Home Screen</button>.</span></p>
   </main>
 </div>
 <script>
@@ -749,6 +777,50 @@ PT.boot({ page: "index.html", sources: false }, async sb => {
   try { await sinceLastVisit(sb); } catch (e) { console.error(e); }
   await PT.lastUpdate();
 });
+</script>
+
+<dialog id="install-dialog" aria-labelledby="install-title">
+  <h2 id="install-title">Add Phase Transition to your Home Screen</h2>
+  <ol id="install-steps-ios">
+    <li>Tap the <strong>Share</strong> button <svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> (at the bottom of Safari on iPhone, top right on iPad).</li>
+    <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+    <li>Tap <strong>Add</strong>. The Phase Transition icon appears on your Home Screen.</li>
+  </ol>
+  <ol id="install-steps-other" hidden>
+    <li>Open your browser's menu (often <strong>⋮</strong> at the top right).</li>
+    <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+    <li>Confirm. The Phase Transition icon appears with your other apps.</li>
+  </ol>
+  <p class="fine">Nothing to download from an app store and no account needed. The app shows the same live site, and it is free.</p>
+  <button type="button" class="install-btn" id="install-close">Got it</button>
+</dialog>
+<script>
+/* Install on your phone: shows only to visitors on a phone or tablet who haven't added the site yet. Uses this browser's own storage; nothing is sent anywhere. */
+(function () {
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if (standalone) return;
+  const ua = navigator.userAgent || "";
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isMobile = isIOS || /Android/i.test(ua);
+  const card = document.getElementById("install-card"), more = document.getElementById("install-more"), dlg = document.getElementById("install-dialog");
+  let deferred = null;
+  const KEY = "pt-install-dismissed";
+  function dismissedRecently() { try { const t = +localStorage.getItem(KEY); return t && Date.now() - t < 30 * 864e5; } catch (e) { return false; } }
+  function show() { if (!dismissedRecently()) card.hidden = false; more.hidden = false; }
+  function openHelp() {
+    if (deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; }); return; }
+    document.getElementById("install-steps-ios").hidden = !isIOS;
+    document.getElementById("install-steps-other").hidden = isIOS;
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; document.getElementById("install-btn").textContent = "Install"; show(); });
+  window.addEventListener("appinstalled", () => { card.hidden = true; more.hidden = true; });
+  document.getElementById("install-btn").addEventListener("click", openHelp);
+  document.getElementById("install-link").addEventListener("click", openHelp);
+  document.getElementById("install-later").addEventListener("click", () => { card.hidden = true; try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {} });
+  document.getElementById("install-close").addEventListener("click", () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); });
+  if (isMobile) show();
+})();
 </script>
 </body>
 </html>

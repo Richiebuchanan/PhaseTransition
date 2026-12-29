@@ -49,3 +49,13 @@ AI-driven discovery, acceleration, risk and the AI bubble, graded on evidence. A
 - **One color per big question:** blue = speed, green = upside, teal = discovery, red-orange = risk, gold = money, purple = retro.
 - **Menu in five places:** Today, Big questions, Explore, The Record, New here?
 - "Since your last visit" uses the reader's own browser storage. Nothing is sent anywhere.
+
+## Installable app (Home Screen)
+
+The site can be added to a phone's Home Screen and opens like an app, with no app store.
+
+- `manifest.webmanifest`: app name, colors and icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` for iPhone).
+- `sw.js`: service worker. Pages and Supabase data are fetched from the network first; the last copy is kept so the app still opens offline. It never touches `admin.html` and sends nothing anywhere. Bump `VERSION` in `sw.js` when you want installed copies to drop old saved pages.
+- Every public page's `<head>` links the manifest and icons and registers `sw.js`.
+- `index.html` shows an "Put Phase Transition on your Home Screen" card below the Daily Five on phones only (not on desktop, and not once installed). "Show me how" opens step-by-step instructions (Share → Add to Home Screen → Add on iPhone; the browser's own Install prompt on Android). "Not now" hides the card for 30 days in that browser; a small link stays in the "New here?" box.
+- **If you rebuild pages with `src/build.py`**, copy these head tags and the index card into the source too, or the next build will drop them.
