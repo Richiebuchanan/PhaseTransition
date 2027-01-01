@@ -1,9 +1,9 @@
 /* Phase Transition service worker: lets the installed app open offline with the last stories it loaded.
    Pages and data: try the network first, fall back to the saved copy. Nothing is sent anywhere. */
-const VERSION = "pt-v1";
+const VERSION = "pt-v2";
 const PAGES = ["./", "./index.html", "./whatsnew.html", "./start.html", "./baseline.html", "./upside.html", "./risk.html",
   "./bubble.html", "./curve.html", "./discoveries.html", "./timeline.html", "./storyline.html", "./voices.html",
-  "./media.html", "./overview.html", "./manifest.webmanifest", "./icon-192.png", "./apple-touch-icon.png"];
+  "./media.html", "./robots.html", "./overview.html", "./manifest.webmanifest", "./icon-192.png", "./apple-touch-icon.png"];
 const DATA_HOST = "acxdvzcohjayvmqdaoke.supabase.co";
 const MAX_DATA_ENTRIES = 150;
 

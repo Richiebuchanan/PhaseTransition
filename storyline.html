@@ -40,7 +40,7 @@
   --ink:#1c1a17; --ink-secondary:#474239; --muted:#6c6559;
   --border:rgba(28,26,23,0.13); --border-strong:rgba(28,26,23,0.28);
   --accent:#1c1a17; --accent-ink:#fffdf8; --accent-wash:rgba(28,26,23,0.05); --accent-wash-2:rgba(28,26,23,0.16); --link:#1c1a17;
-  --q-upside:#2c7a4b; --q-risk:#c9461f; --q-speed:#2b6cb0; --q-money:#a06f00; --q-retro:#6a4bc4; --q-discovery:#12807c;
+  --q-upside:#2c7a4b; --q-risk:#c9461f; --q-speed:#2b6cb0; --q-money:#a06f00; --q-retro:#6a4bc4; --q-discovery:#12807c; --q-robots:#4f6b82;
   --tier-1:#1c1a17; --tier-2:#474239; --tier-3:#7a7366; --tier-4:#a39b8c; --tier-5:#c4bcad;
   --v-confirmed:#1c1a17; --v-solid:#474239; --v-bigif:#8a5f00; --v-early:#6c6559;
   --risk:var(--q-risk); --bubble:var(--q-money); --accel:var(--q-speed);
@@ -55,7 +55,7 @@
   color-scheme:dark; --ground:#15130f; --plane:#1b1915; --surface:#211f1a; --surface-2:#2b2822;
   --ink:#f4efe4; --ink-secondary:#d0c9ba; --muted:#a39b8b; --border:rgba(244,239,228,0.13); --border-strong:rgba(244,239,228,0.28);
   --accent:#f4efe4; --accent-ink:#1c1a17; --accent-wash:rgba(244,239,228,0.07); --accent-wash-2:rgba(244,239,228,0.20); --link:#f4efe4;
-  --q-upside:#5cbd82; --q-risk:#f0744d; --q-speed:#6aa9ea; --q-money:#e0ad3a; --q-retro:#a892ff; --q-discovery:#45c0b9;
+  --q-upside:#5cbd82; --q-risk:#f0744d; --q-speed:#6aa9ea; --q-money:#e0ad3a; --q-retro:#a892ff; --q-discovery:#45c0b9; --q-robots:#93b4cf;
   --tier-1:#f4efe4; --tier-2:#d0c9ba; --tier-3:#a39b8b; --tier-4:#756e61; --tier-5:#575146;
   --v-confirmed:#f4efe4; --v-solid:#d0c9ba; --v-bigif:#e0ad3a; --v-early:#a39b8b;
   --up:#f0744d; --down:#5cbd82; --flat:#a39b8b;
@@ -158,6 +158,13 @@ select { font:inherit; font-size:14px; color:var(--ink); background:var(--surfac
 .callout.counter { background:var(--ok-wash); border-left-color:var(--ok); } .callout.counter strong { color:var(--ok); }
 .entry-meta { font-size:13.5px; color:var(--muted); margin:0 0 12px; } .entry-meta strong { color:var(--ink-secondary); font-weight:600; }
 .entry-link { display:inline-flex; align-items:center; gap:5px; font-size:14px; font-weight:600; text-decoration:none; color:var(--link); margin-right:14px; } .entry-link:hover { text-decoration:underline; }
+.share-btn { display:inline-flex; align-items:center; gap:6px; font:inherit; font-size:14px; font-weight:600; color:var(--link); background:none; border:1px solid var(--border-strong); border-radius:20px; padding:4px 12px; cursor:pointer; margin:0 14px 0 0; vertical-align:middle; }
+.share-btn:hover, .share-btn:focus-visible { background:var(--accent-wash); outline:none; }
+.share-btn svg { width:15px; height:15px; }
+.share-menu { position:absolute; z-index:60; background:var(--surface); border:1px solid var(--border-strong); border-radius:10px; box-shadow:var(--shadow-2); padding:6px; min-width:200px; }
+.share-menu a, .share-menu button { display:block; width:100%; text-align:left; font:inherit; font-size:15px; color:var(--ink); background:none; border:none; text-decoration:none; padding:9px 10px; border-radius:7px; cursor:pointer; }
+.share-menu a:hover, .share-menu button:hover, .share-menu a:focus-visible, .share-menu button:focus-visible { background:var(--accent-wash); outline:none; }
+.share-menu .share-done { color:var(--down); font-size:13.5px; padding:4px 10px 6px; }
 .rationale { font-size:13px; color:var(--muted); margin:-4px 0 12px; font-style:italic; max-width:76ch; }
 .empty-state { text-align:center; padding:40px 20px; color:var(--muted); font-size:15.5px; background:var(--surface); border:1px dashed var(--border-strong); border-radius:8px; }
 footer.note { margin-top:26px; font-size:13px; color:var(--muted); text-align:center; max-width:none; }
@@ -233,7 +240,7 @@ body { font-size:17px; line-height:1.55; }
 h1,h2,h3 { font-family:var(--serif); font-weight:600; letter-spacing:-0.01em; }
 a { text-underline-offset:2px; text-decoration-thickness:1px; }
 body[data-q="upside"] { --pq:var(--q-upside); } body[data-q="risk"] { --pq:var(--q-risk); } body[data-q="speed"] { --pq:var(--q-speed); }
-body[data-q="money"] { --pq:var(--q-money); } body[data-q="retro"] { --pq:var(--q-retro); } body[data-q="discovery"] { --pq:var(--q-discovery); }
+body[data-q="money"] { --pq:var(--q-money); } body[data-q="retro"] { --pq:var(--q-retro); } body[data-q="discovery"] { --pq:var(--q-discovery); } body[data-q="robots"] { --pq:var(--q-robots); }
 
 /* masthead: one compact bar, then a one-line trust strip */
 .masthead { padding:0; margin-bottom:22px; }
@@ -393,12 +400,12 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
   const NAV = [
     ["Today", "index.html", "The day's five biggest changes"],
     ["Big questions", "baseline.html", "Where things stand on each big question"],
-    ["Explore", [["discoveries.html", "Discovery Feed", "Real things AI helped discover, graded"], ["upside.html", "What Could Go Right", "Cures, science, everyday help"], ["risk.html", "What Could Go Wrong", "Harms, misuse, loss of control"], ["bubble.html", "Bubble Watch", "Is spending getting ahead of reality?"], ["curve.html", "The Curve", "How fast AI is getting better"]]],
+    ["Explore", [["discoveries.html", "Discovery Feed", "Real things AI helped discover, graded"], ["upside.html", "What Could Go Right", "Cures, science, everyday help"], ["risk.html", "What Could Go Wrong", "Harms, misuse, loss of control"], ["bubble.html", "Bubble Watch", "Is spending getting ahead of reality?"], ["curve.html", "The Curve", "How fast AI is getting better"], ["robots.html", "Robots", "Humanoid robots: what's real and what's a demo"]]],
     ["The Record", [["storyline.html", "Timeline", "Every major story since Jan 2023, one line each"], ["timeline.html", "The Record", "The full history, month by month"], ["voices.html", "Voices & Players", "Who's who, and what they have at stake"], ["media.html", "Podcasts & Video", "The best listening and watching"], ["whatsnew.html", "What's New", "The full log, including corrections"]]],
     ["New here?", "start.html", "A two-minute tour and how the grades work"],
   ];
   const PAGES = NAV.flatMap(g => Array.isArray(g[1]) ? g[1] : [[g[1], g[0], g[2]]]);
-  const PAGE_Q = { "curve.html": "speed", "upside.html": "upside", "risk.html": "risk", "bubble.html": "money", "discoveries.html": "discovery" };
+  const PAGE_Q = { "robots.html": "robots", "curve.html": "speed", "upside.html": "upside", "risk.html": "risk", "bubble.html": "money", "discoveries.html": "discovery" };
 
   const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const fmtDate = iso => { if (!iso) return "—"; const d = new Date(iso + (iso.length === 10 ? "T00:00:00" : "")); return isNaN(d) ? iso : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); };
@@ -432,9 +439,10 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
     risk:      { label: "Risk",      color: "var(--q-risk)",      page: "risk.html",        icon: ico('<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5"/><path d="M12 17.2v.1"/>') },
     money:     { label: "Money",     color: "var(--q-money)",     page: "bubble.html",      icon: ico('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-1-1.5-1.5-2.8-1.5-1.6 0-2.8.8-2.8 2.1 0 3 5.8 1.4 5.8 4.4 0 1.300-1.300 2.100-3 2.100-1.400 0-2.500-.600-3-1.600"/><path d="M12 6v1.700M12 16.300V18"/>') },
     retro:     { label: "Retro",     color: "var(--q-retro)",     page: "baseline.html",    icon: ico('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.500 4.500"/><path d="M11 8v3.200l2 1.300"/>') },
+    robots:    { label: "Robots",    color: "var(--q-robots)",    page: "robots.html",      icon: ico('<rect x="5" y="8" width="14" height="11" rx="2.5"/><path d="M12 4v4"/><circle cx="12" cy="3.4" r="1"/><circle cx="9.3" cy="12.6" r="1.1"/><circle cx="14.7" cy="12.6" r="1.1"/><path d="M9.5 16.2h5"/><path d="M3 12v3M21 12v3"/>') },
     record:    { label: "The Record", color: "var(--muted)",      page: "timeline.html",    icon: ico('<path d="M5 4h11l3 3v13H5V4Z"/><path d="M9 10h6M9 14h6"/>') },
   };
-  const Q_OF_TRACK = { acceleration: "speed", upside: "upside", risk: "risk", bubble: "money", discovery: "discovery", retro: "retro" };
+  const Q_OF_TRACK = { robots: "robots", acceleration: "speed", upside: "upside", risk: "risk", bubble: "money", discovery: "discovery", retro: "retro" };
   const Q_OF_TIMELINE = { money: "money", risk: "risk", policy: "record", models: "speed", discovery: "discovery", upside: "upside", people: "record" };
   const DIR_LABEL = { escalating: "↑ Escalating", easing: "↓ Easing", neutral: "→ Neutral" };
   const DIR_BY_TRACK = {
@@ -633,9 +641,48 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
         ${s.hype_check ? `<p class="callout hype"><strong>Reality check:</strong> ${esc(s.hype_check)}</p>` : ""}
         ${s.counterpoint ? `<p class="callout counter"><strong>The other side:</strong> ${esc(s.counterpoint)}</p>` : ""}
         ${s.conflict_note ? `<p class="entry-meta"><strong>Who has a stake:</strong> ${esc(s.conflict_note)}</p>` : ""}
-        <a class="entry-link" href="${esc(s.link)}" target="_blank" rel="noopener">Read source ↗</a>
+        ${shareBtn("signal-" + s.id, s.title)}<a class="entry-link" href="${esc(s.link)}" target="_blank" rel="noopener">Read source ↗</a>
       </div></div></div></article>`;
   }
+
+
+  /* Share an article: the link opens this page scrolled to the article, already expanded. */
+  const SHARE_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+  const shareUrl = id => location.origin + location.pathname + "#" + id;
+  const shareBtn = (id, title) => `<button type="button" class="share-btn" data-share-id="${esc(id)}" data-share-title="${esc(title || "")}" aria-haspopup="true">${SHARE_ICO}Share</button>`;
+  let shareMenuEl = null;
+  function closeShareMenu() { if (shareMenuEl) { shareMenuEl.remove(); shareMenuEl = null; } }
+  function openShareMenu(btn, title, url) {
+    closeShareMenu();
+    const msg = `${title}\n\n${url}`;
+    const m = document.createElement("div"); m.className = "share-menu"; m.setAttribute("role", "menu");
+    m.innerHTML = `<a role="menuitem" href="mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(msg + "\n\nFrom Phase Transition")}">Email</a>`
+      + `<a role="menuitem" href="sms:?&body=${encodeURIComponent(title + " " + url)}">Text message</a>`
+      + `<button type="button" role="menuitem" data-copy>Copy link</button>`;
+    document.body.appendChild(m); shareMenuEl = m;
+    const r = btn.getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - m.offsetWidth - 8)) + "px";
+    m.style.top = (r.bottom + scrollY + 6) + "px";
+    m.querySelector("[data-copy]").addEventListener("click", async ev => {
+      ev.stopPropagation();
+      try { await navigator.clipboard.writeText(url); } catch (err) { window.prompt("Copy this link:", url); return; }
+      m.insertAdjacentHTML("beforeend", `<p class="share-done">Link copied</p>`); setTimeout(closeShareMenu, 1200);
+    });
+    m.querySelector("a").focus();
+  }
+  document.addEventListener("click", async e => {
+    const b = e.target.closest && e.target.closest(".share-btn");
+    if (!b) { if (shareMenuEl && !shareMenuEl.contains(e.target)) closeShareMenu(); return; }
+    e.preventDefault(); e.stopPropagation();
+    const url = shareUrl(b.dataset.shareId), title = b.dataset.shareTitle || document.title;
+    if (navigator.share && matchMedia("(pointer:coarse)").matches) {
+      try { await navigator.share({ title, text: title, url }); return; } catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    openShareMenu(b, title, url);
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeShareMenu(); });
+  /* A shared link can also arrive while the page is already open (same page, new #hash). */
+  window.addEventListener("hashchange", () => { const m = location.hash.match(/^#([a-z]+)-\d+$/); if (m) jumpToHash(m[1] + "-"); });
 
   /* boot helper */
   async function boot(opts, fn) {
@@ -648,7 +695,7 @@ body[data-q] .card:has(.viz) { --accent:var(--pq); }
   }
 
   window.PT = { esc, fmtDate, fmtMonth, fmtDateTime, bullets, todayISO, TIER_LABEL, EV, evBadge, evLine, Q, Q_OF_TRACK, Q_OF_TIMELINE, DIR_LABEL, dirInfo, glossify, LONGEVITY_URL,
-    boot, lastUpdate, connState, fetchAll, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, get sb() { return sb; } };
+    boot, lastUpdate, connState, fetchAll, cite, resetCites, renderSources, wireEntries, jumpToHash, showTip, hideTip, bindTips, signalEntry, shareBtn, get sb() { return sb; } };
 })();
 
 </script>

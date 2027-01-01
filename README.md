@@ -17,6 +17,7 @@ AI-driven discovery, acceleration, risk and the AI bubble, graded on evidence. A
 | `discoveries.html` | Discovery Feed |
 | `baseline.html` | Where things stand (the big questions; formerly State of the Frontier; versioned summary) |
 | `curve.html` | The Curve (forecast tracker, METR time horizons, acceleration signals) |
+| `robots.html` | Robots (added Jan 1, 2027): the robots big question, the demo-vs-reality tracker from `phase_robot_tracker`, every signal tagged `robots`, and robot moments in The Record |
 | `upside.html` | What Could Go Right |
 | `risk.html` | What Could Go Wrong |
 | `bubble.html` | Bubble Watch |
@@ -59,3 +60,9 @@ The site can be added to a phone's Home Screen and opens like an app, with no ap
 - Every public page's `<head>` links the manifest and icons and registers `sw.js`.
 - `index.html` shows an "Put Phase Transition on your Home Screen" card below the Daily Five on phones only (not on desktop, and not once installed). "Show me how" opens step-by-step instructions (Share → Add to Home Screen → Add on iPhone; the browser's own Install prompt on Android). "Not now" hides the card for 30 days in that browser; a small link stays in the "New here?" box.
 - **If you rebuild pages with `src/build.py`**, copy these head tags and the index card into the source too, or the next build will drop them.
+
+## January 2027: Robots section and Share buttons
+
+- **Robots page** (`robots.html`, in the Explore menu). Reads `phase_robot_tracker` (new table, public read), signals whose `topic_tags` include `robots`, robot entries in `phase_timeline`, and the `robots` question in `phase_state_of_frontier`. Robot signals still live in their own track (upside, risk, bubble or acceleration) and also show here.
+- **Share button** on every expandable article (signals on every page, discoveries, The Record, podcasts). On phones it opens the phone's share sheet (Messages, Mail and so on); on computers it shows Email, Text message and Copy link. The link is the page address plus `#signal-ID` (or `#discovery-ID`, `#record-ID`, `#episode-ID`), and the page opens scrolled to that article, already expanded.
+- `sw.js` VERSION bumped to `pt-v2` so installed copies pick up the new pages.
